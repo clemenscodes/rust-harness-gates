@@ -1,0 +1,16 @@
+id: result-ok
+language: rust
+message: "`.ok()` turns an error into nothing. Handle the error or name what it means."
+rule:
+  kind: call_expression
+  has:
+    field: function
+    kind: field_expression
+    has: {field: field, regex: ^ok$}
+---
+id: result-drop
+language: rust
+message: "`let _ =` drops a value without a name. Handle the error or name what you drop."
+rule:
+  kind: let_declaration
+  has: {field: pattern, regex: ^_$}

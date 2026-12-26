@@ -1,5 +1,5 @@
-use crate::finding::{Fault, Finding};
-use crate::source::{Root, Syntax};
+use crate::finding::Finding;
+use crate::source::{Root, Source, Syntax};
 use crate::tree::Tree;
 use ast_grep_config::{
     DeserializeEnv, GlobalRules, RuleCollection, SerializableGlobalRule, from_multiple,
@@ -7,6 +7,7 @@ use ast_grep_config::{
 };
 use ast_grep_language::SupportLang;
 use include_dir::{Dir, include_dir};
+use rayon::prelude::*;
 use serde::Deserialize;
 use std::path::Path;
 use std::sync::LazyLock;
@@ -79,30 +80,30 @@ pub fn is_end_to_end(setting: &str, package: &str) -> bool {
     setting.contains(&format!("package(={package})"))
 }
 
-pub fn judge(tree: &Tree) -> Result<Vec<Finding>, Fault> {
+pub fn judge(tree: &Tree) -> Vec<Finding> {
+    tree.sources.par_iter().flat_map_iter(|source| judge_source(tree, source)).collect()
+}
+
+fn judge_source(tree: &Tree, source: &Source) -> Vec<Finding> {
     let end_to_end = tree.text(END_TO_END_SETTING).unwrap_or_default();
+    let owner = tree.crate_of(&source.path);
+    let unit = owner.is_none_or(|item| !is_end_to_end(end_to_end, &item.name));
     let mut findings = Vec::new();
-    for source in &tree.sources {
-        let owner = tree.crate_of(&source.path);
-        let unit = owner.is_none_or(|item| !is_end_to_end(end_to_end, &item.name));
-        for rule in RULES.get_rule_from_lang(Path::new(&source.path), source.language) {
-            let header = SCOPES.iter().find(|header| header.id == rule.id).expect("a header");
-            if header.metadata.unit && !unit {
-                continue;
-            }
-            let gate = gates()
-                .filter(|gate| rule.id.starts_with(gate))
-                .max_by_key(|gate| gate.len());
-            let gate = gate.expect("the id of a rule begins with its gate");
-            for found in source.syntax.root().find_all(&rule.matcher) {
-                if header.metadata.tests || found.range().start < source.production_end {
-                    let start = found.start_pos();
-                    let position = (start.line() + 1, start.column(&found) + 1);
-                    let message = rule.get_message(&found);
-                    findings.push(Finding::at(gate, &source.path, position, message));
-                }
+    for rule in RULES.get_rule_from_lang(Path::new(&source.path), source.language) {
+        let header = SCOPES.iter().find(|header| header.id == rule.id).expect("a header");
+        if header.metadata.unit && !unit {
+            continue;
+        }
+        let gate = gates().filter(|gate| rule.id.starts_with(gate)).max_by_key(|gate| gate.len());
+        let gate = gate.expect("the id of a rule begins with its gate");
+        for found in source.syntax.root().find_all(&rule.matcher) {
+            if header.metadata.tests || found.range().start < source.production_end {
+                let start = found.start_pos();
+                let position = (start.line() + 1, start.column(&found) + 1);
+                let message = rule.get_message(&found);
+                findings.push(Finding::at(gate, &source.path, position, message));
             }
         }
     }
-    Ok(findings)
+    findings
 }

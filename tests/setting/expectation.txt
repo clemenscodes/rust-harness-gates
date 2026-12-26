@@ -1,6 +1,13 @@
 [LANGUAGE] crates/counter/core/src/depth/mod.rs:4:9: `fixture` is not made of words of this crate's vocabulary.
 [LANGUAGE] crates/counter/core/src/dwelling/mod.rs:4:12: `FixtureDwelling` is not made of words of this crate's vocabulary.
 [LANGUAGE] crates/counter/core/src/dwelling/mod.rs:15:27: `Command` is not made of words of this crate's vocabulary.
+[LANGUAGE] crates/counter/core/src/result/mod.rs:1:8: `parse_depth` is not made of words of this crate's vocabulary.
+[LANGUAGE] crates/counter/core/src/result/mod.rs:1:20: `text` is not made of words of this crate's vocabulary.
+[LANGUAGE] crates/counter/core/src/result/mod.rs:2:13: `text` is not made of words of this crate's vocabulary.
+[LANGUAGE] crates/counter/core/src/result/mod.rs:3:5: `text` is not made of words of this crate's vocabulary.
+[LANGUAGE] crates/counter/core/src/result/mod.rs:6:8: `write_text` is not made of words of this crate's vocabulary.
+[RESULT] crates/counter/core/src/result/mod.rs:2:5: `let _ =` drops a value without a name. Handle the error or name what you drop.
+[RESULT] crates/counter/core/src/result/mod.rs:3:5: `.ok()` turns an error into nothing. Handle the error or name what it means.
 [TEST] crates/counter/core/Cargo.toml: `default` enables the feature `fixture` for production code. Only an entry of [dev-dependencies] enables it.
 [TEST] crates/counter/core/Cargo.toml: `gauge` enables the feature `fixture` for production code. Only an entry of [dev-dependencies] enables it.
 [TEST] crates/counter/core/src/depth/mod.rs:3:1: the test attribute does not open the `tests` module at the bottom of the source.

@@ -3,6 +3,7 @@ use crate::graph::{Crate, Dependency};
 use crate::setting::Setting;
 use crate::source::Source;
 use ignore::WalkBuilder;
+use rayon::prelude::*;
 use std::fs;
 use std::path::{Path, PathBuf};
 
@@ -47,7 +48,7 @@ impl Tree {
             true => Crate::read_foreign(root)?,
             false => Vec::new(),
         };
-        let sources = files.iter().filter_map(Source::parse).collect();
+        let sources = files.par_iter().filter_map(Source::parse).collect();
         let root = root.to_path_buf();
         Ok(Self { root, setting, files, sources, crates, foreign_crates })
     }

@@ -69,7 +69,7 @@ fn check(root: &Path) -> Result<Vec<Finding>, Fault> {
 }
 
 fn judge(tree: &Tree) -> Result<Vec<Finding>, Fault> {
-    let mut findings = rules::judge(tree)?;
+    let mut findings = rules::judge(tree);
     findings.extend(names::judge(tree)?);
     findings.extend(vocabulary::judge(tree)?);
     findings.extend(book::judge(tree)?);

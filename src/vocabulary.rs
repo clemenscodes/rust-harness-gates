@@ -3,6 +3,7 @@ use crate::graph::Crate;
 use crate::source::{Name, Source};
 use crate::tree::Tree;
 use include_dir::{Dir, include_dir};
+use rayon::prelude::*;
 use std::collections::{BTreeMap, BTreeSet};
 
 static LANGUAGES: Dir<'_> = include_dir!("$CARGO_MANIFEST_DIR/languages");
@@ -132,37 +133,51 @@ impl Language {
     }
 }
 
-pub fn judge(tree: &Tree) -> Result<Vec<Finding>, Fault> {
+type Verdict = (Vec<Finding>, BTreeSet<Words>);
+
+fn judge_crate(item: &Crate, tree: &Tree) -> Verdict {
+    let production = Language::production(item, tree);
+    let tests = Language::tests(&production, item, tree);
     let mut findings = Vec::new();
-    let mut spelled: BTreeSet<Words> = BTreeSet::new();
-    for item in &tree.crates {
-        let production = Language::production(item, tree);
-        let tests = Language::tests(&production, item, tree);
-        spelled.extend(production.spelled(&lower_words(&item.name)).into_iter().flatten());
-        for source in tree.sources_of(item) {
-            let declarations = source.declarations.iter().map(|name| (name, true));
-            let names = declarations.chain(source.uses.iter().map(|name| (name, false)));
-            for (name, declaration) in names.filter(|(name, _)| !exempt(name)) {
-                let words = lower_words(&name.text);
-                let valid = name.text.is_ascii()
-                    && words.iter().all(|word| word.starts_with(char::is_alphabetic));
-                let admitted = match name.production {
-                    true => production.admits(&words, declaration),
-                    false => tests.admits(&words, declaration),
-                };
-                if !valid || !admitted {
-                    let message = format!(
-                        "`{}` is not made of words of this crate's vocabulary.",
-                        name.text
-                    );
-                    findings.push(Finding::at("language", &source.path, name.position, message));
-                }
-                if name.production {
-                    spelled.extend(production.spelled(&words).into_iter().flatten());
-                }
+    let mut spelled = production.spelled(&lower_words(&item.name)).unwrap_or_default();
+    for source in tree.sources_of(item) {
+        let declarations = source.declarations.iter().map(|name| (name, true));
+        let names = declarations.chain(source.uses.iter().map(|name| (name, false)));
+        for (name, declaration) in names.filter(|(name, _)| !exempt(name)) {
+            let words = lower_words(&name.text);
+            let valid = name.text.is_ascii()
+                && words.iter().all(|word| word.starts_with(char::is_alphabetic));
+            let admitted = match name.production {
+                true => production.admits(&words, declaration),
+                false => tests.admits(&words, declaration),
+            };
+            if !valid || !admitted {
+                let message = format!(
+                    "`{}` is not made of words of this crate's vocabulary.",
+                    name.text
+                );
+                findings.push(Finding::at("language", &source.path, name.position, message));
             }
-            findings.extend(judge_verbs(item, source));
+            if name.production {
+                spelled.extend(production.spelled(&words).into_iter().flatten());
+            }
         }
+        findings.extend(judge_verbs(item, source));
+    }
+    (findings, spelled)
+}
+
+pub fn judge(tree: &Tree) -> Result<Vec<Finding>, Fault> {
+    let verdicts: Vec<Verdict> = tree
+        .crates
+        .par_iter()
+        .map(|item| judge_crate(item, tree))
+        .collect();
+    let mut findings = Vec::new();
+    let mut spelled = BTreeSet::new();
+    for (crate_findings, crate_spelled) in verdicts {
+        findings.extend(crate_findings);
+        spelled.extend(crate_spelled);
     }
     for item in &tree.crates {
         for (term, definition) in &item.terms {
