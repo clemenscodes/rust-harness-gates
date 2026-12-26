@@ -10,7 +10,12 @@ pub fn write_text() -> &'static str {
 #[cfg(test)]
 mod tests {
     #[test]
-    fn a_depth() {
+    fn the_depth_of_a_text() {
         let _ = "1".parse::<u32>().ok();
     }
+
+    #[test]
+    fn the_rest_of_a_text() {}
+
+    fn depth_of_text() {}
 }

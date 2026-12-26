@@ -6,6 +6,7 @@
 [LANGUAGE] crates/counter/core/src/result/mod.rs:2:13: `text` is not made of words of this crate's vocabulary.
 [LANGUAGE] crates/counter/core/src/result/mod.rs:3:5: `text` is not made of words of this crate's vocabulary.
 [LANGUAGE] crates/counter/core/src/result/mod.rs:6:8: `write_text` is not made of words of this crate's vocabulary.
+[LANGUAGE] crates/counter/core/src/result/mod.rs:20:8: `depth_of_text` is not made of words of this crate's vocabulary.
 [RESULT] crates/counter/core/src/result/mod.rs:2:5: `let _ =` drops a value without a name. Handle the error or name what you drop.
 [RESULT] crates/counter/core/src/result/mod.rs:3:5: `.ok()` turns an error into nothing. Handle the error or name what it means.
 [TEST] crates/counter/core/Cargo.toml: `default` enables the feature `fixture` for production code. Only an entry of [dev-dependencies] enables it.
@@ -21,3 +22,5 @@
 [UBIQUITOUS-LANGUAGE] crates/counter/core/docs/UBIQUITOUS_LANGUAGE.md: is not the book the program prints from the vocabulary.toml of its crate. `cargo run --package gates -- book` prints it.
 [VERB] crates/counter/core/src/depth/mod.rs:5:12: `fn dwelling` is named for the thing `dwelling` (What a counter counts.), but it is not a getter, whose body is one line or a `match self` whose arms are values. Put the verb in front of the thing, such as `parse_`, `resolve_` or `compose_`.
 [WORD] README.md:1:1: `keep` is wrong in every technical text. State what the thing is and what it does.
+[WORD] crates/counter/core/src/result/mod.rs:18:8: `the_rest_of_a_text` contains a word that names nothing. State what the value is.
+[WORD] crates/counter/core/src/result/mod.rs:20:8: `depth_of_text` contains a word that names nothing. State what the value is.

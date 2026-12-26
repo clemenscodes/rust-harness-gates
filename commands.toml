@@ -9,7 +9,8 @@ words = ["statix", "check", "."]
 
 [[command]]
 gate = "deadnix"
-words = ["deadnix", "--fail", "."]
+words = ["deadnix", "--fail"]
+files = '\.nix$'
 
 [[command]]
 gate = "shell"

@@ -183,6 +183,7 @@ is_infinite
 is_lt
 is_multiple_of
 is_nan
+is_ne
 is_power_of_two
 is_relative
 is_sign_negative

@@ -40,6 +40,7 @@ message = "contains reading, which is the act and never the thing. Name what cam
 
 [[rule]]
 words = "written given at of over wrote number numbers found one other later behind rest"
+test_words = "written given at of over wrote number found one other later"
 message = "contains a word that names nothing. State what the value is."
 
 [[rule]]

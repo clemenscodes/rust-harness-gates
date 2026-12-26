@@ -43,6 +43,8 @@ struct Rule {
     position: Position,
     #[serde(default)]
     words: String,
+    #[serde(default)]
+    test_words: String,
     #[serde(default, deserialize_with = "serde_pattern::deserialize")]
     pattern: Option<Regex>,
     except: Option<Exception>,
@@ -109,6 +111,7 @@ impl Rule {
                 lists(listed, word) || nouns.iter().any(|noun| noun.eq_ignore_ascii_case(word))
             });
             let matches = self.pattern.as_ref().is_some_and(|pattern| pattern.is_match(word));
+            let exempt = exempt || (name.kind == "test" && lists(&self.test_words, word));
             !exempt && (matches || lists(&self.words, word))
         })
     }

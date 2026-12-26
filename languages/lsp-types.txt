@@ -1,6 +1,7 @@
 active_parameter
 active_signature
 additional_text_edits
+as_estr
 capabilities
 change
 character
@@ -14,6 +15,7 @@ CompletionParams
 CONSTANT
 content_changes
 context
+decode
 DEFAULT_LIBRARY
 definition_provider
 delta_line
