@@ -1,0 +1,5 @@
+id: "products_harbor_application"
+tags: [crate, application]
+dependsOn:
+  - products_harbor_core_berth
+  - products_harbor_adapter_store

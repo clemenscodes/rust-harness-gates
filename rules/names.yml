@@ -1,0 +1,122 @@
+id: rust-test
+language: rust
+message: test
+rule:
+  kind: identifier
+  inside: {kind: function_item, field: name, follows: {kind: attribute_item, regex: '^#\[(wasm_bindgen_)?test\]$', stopBy: {regex: '', not: {kind: attribute_item}}}}
+---
+id: rust-program
+language: rust
+message: program
+rule: {kind: identifier, regex: ^main$, inside: {kind: function_item, field: name, inside: {kind: source_file}}}
+---
+id: rust-constructor
+language: rust
+message: constructor
+rule: {kind: identifier, regex: ^new$, inside: {kind: function_item, field: name, has: {kind: function_modifiers, regex: const}}}
+---
+id: rust-implementation
+language: rust
+message: implementation
+rule:
+  any: [{kind: identifier}, {kind: type_identifier}]
+  inside:
+    field: name
+    any: [{kind: function_item}, {kind: const_item}, {kind: type_item}]
+    inside: {kind: declaration_list, inside: {kind: impl_item, has: {field: trait, regex: ''}}}
+---
+id: rust-function
+language: rust
+message: function
+rule:
+  kind: identifier
+  any:
+    - inside: {kind: function_item, field: name}
+    - inside: {kind: function_signature_item, field: name}
+---
+id: rust-module
+language: rust
+message: module
+rule: {kind: identifier, inside: {kind: mod_item, field: name}}
+---
+id: rust-constant
+language: rust
+message: constant
+rule:
+  kind: identifier
+  any:
+    - inside: {kind: const_item, field: name}
+    - inside: {kind: static_item, field: name}
+---
+id: rust-type
+language: rust
+message: type
+rule:
+  kind: type_identifier
+  any:
+    - inside: {kind: struct_item, field: name}
+    - inside: {kind: enum_item, field: name}
+    - inside: {kind: union_item, field: name}
+    - inside: {kind: trait_item, field: name}
+    - inside: {kind: type_item, field: name}
+    - inside: {kind: associated_type, field: name}
+    - inside: {kind: type_parameter, field: name}
+---
+id: rust-variant
+language: rust
+message: type
+rule: {kind: identifier, inside: {kind: enum_variant, field: name}}
+---
+id: rust-value
+language: rust
+message: value
+rule:
+  any:
+    - {kind: field_identifier, inside: {kind: field_declaration, field: name}}
+    - {kind: identifier, inside: {kind: const_parameter, field: name}}
+    - {kind: identifier, inside: {kind: macro_definition, field: name}}
+    - {kind: identifier, inside: {kind: use_as_clause, field: alias}}
+    - {kind: identifier, inside: {kind: extern_crate_declaration, field: alias}}
+    - {kind: identifier, inside: {kind: lifetime, inside: {any: [{kind: lifetime_parameter}, {kind: label}]}}}
+    - {kind: shorthand_field_identifier, inside: {kind: field_pattern}}
+    - {kind: identifier, inside: {kind: let_declaration, field: pattern}}
+    - {kind: identifier, inside: {kind: parameter, field: pattern}}
+    - {kind: identifier, inside: {kind: for_expression, field: pattern}}
+    - {kind: identifier, inside: {kind: closure_parameters}}
+    - {kind: identifier, inside: {kind: mut_pattern}}
+    - {kind: identifier, inside: {kind: ref_pattern}}
+    - {kind: identifier, inside: {kind: captured_pattern}}
+    - kind: identifier
+      not: {regex: '^[A-Z]'}
+      any:
+        - inside: {kind: tuple_struct_pattern}
+        - inside: {kind: tuple_pattern}
+        - inside: {kind: slice_pattern}
+        - inside: {kind: or_pattern}
+        - inside: {kind: match_pattern}
+        - inside: {kind: reference_pattern}
+        - inside: {kind: field_pattern, field: pattern}
+---
+id: nix-value
+language: nix
+message: value
+rule:
+  kind: identifier
+  any:
+    - {inside: {kind: attrpath, inside: {kind: binding, field: attrpath}}}
+    - {inside: {kind: formal, field: name}}
+    - {inside: {kind: function_expression, field: universal}}
+---
+id: bash-value
+language: bash
+message: value
+rule:
+  kind: variable_name
+  any:
+    - {inside: {kind: variable_assignment, field: name}}
+    - {inside: {kind: for_statement, field: variable}}
+---
+id: bash-function
+language: bash
+message: function
+rule: {kind: word, inside: {kind: function_definition, field: name}}

@@ -1,0 +1,119 @@
+id: error-concept
+language: rust
+message: "the type `Error` belongs to no concept. Name it for the concept that fails, as docs/STYLE.md states."
+rule:
+  any:
+    - {kind: struct_item, has: {field: name, regex: ^Error$}}
+    - {kind: enum_item, has: {field: name, regex: ^Error$}}
+    - {kind: trait_item, has: {field: name, regex: ^Error$}}
+    - {kind: type_item, has: {field: name, regex: ^Error$}, not: {inside: {kind: impl_item, has: {field: trait, regex: ''}, stopBy: end}}}
+---
+id: error-path
+language: rust
+message: "`$PATH` names an error that belongs to no concept. Use the error of the concept that fails."
+rule:
+  any:
+    - {pattern: $PATH, any: [{kind: scoped_identifier}, {kind: scoped_type_identifier}], regex: '^(crate|self|(super::)*super)(::error)?::Error$'}
+    - kind: scoped_use_list
+      pattern: $PATH
+      any:
+        - {all: [{has: {field: path, regex: '^(crate|self|(super::)*super)$'}}, {has: {field: list, has: {any: [{kind: identifier, regex: ^Error$}, {kind: scoped_identifier, regex: '^error::Error$'}, {kind: use_as_clause, has: {field: path, regex: '^(error::)?Error$'}}, {kind: scoped_use_list, all: [{has: {field: path, regex: ^error$}}, {has: {field: list, has: {regex: '^Error( as .*)?$'}}}]}]}}}]}
+        - {all: [{has: {field: path, regex: '^(crate|self|(super::)*super)::error$'}}, {has: {field: list, has: {regex: '^Error( as .*)?$'}}}]}
+---
+id: error-text-field
+language: rust
+message: "the field `$FIELD` of an error is a fault written out as a text. An error names the measured values and the error of the port it wraps, and only its Display writes a text."
+rule:
+  kind: field_declaration
+  has: {field: name, pattern: $FIELD, regex: '^(error_text|description|message|error_message|reason|reason_text|.*_description)$'}
+  inside: {matches: error-type, stopBy: end}
+---
+id: error-text-field-module
+language: rust
+message: "the field `$FIELD` of an error is a fault written out as a text. An error names the measured values and the error of the port it wraps, and only its Display writes a text."
+files: ['**/src/**/error/**', '**/src/**/error.rs']
+rule:
+  kind: field_declaration
+  has: {field: name, pattern: $FIELD, regex: '^(error_text|description|message|error_message|reason|reason_text|.*_description)$'}
+  not: {inside: {matches: error-type, stopBy: end}}
+---
+id: error-opaque
+language: rust
+message: "`$SLOT` in an error is an opaque error. Every port declares its own concrete error, and the error that wraps it names that type."
+rule:
+  matches: error-slot
+  pattern: $SLOT
+  regex: '\b(Box|Arc|Rc)\s*<\s*dyn\s+([A-Za-z_]+::)*[A-Za-z_]*Error|\b(anyhow|eyre)\b'
+  inside: {matches: error-type, stopBy: end}
+---
+id: error-opaque-module
+language: rust
+message: "`$SLOT` in an error is an opaque error. Every port declares its own concrete error, and the error that wraps it names that type."
+files: ['**/src/**/error/**', '**/src/**/error.rs']
+rule:
+  matches: error-slot
+  pattern: $SLOT
+  regex: '\b(Box|Arc|Rc)\s*<\s*dyn\s+([A-Za-z_]+::)*[A-Za-z_]*Error|\b(anyhow|eyre)\b'
+  not: {inside: {matches: error-type, stopBy: end}}
+---
+id: error-erased
+language: rust
+message: "`$SLOT` is the erased error of `stack_domain_driven_design_core::adapter::error`. Every port declares its own concrete error, and the error that wraps it names that type."
+rule:
+  matches: error-slot
+  pattern: $SLOT
+  any:
+    - regex: '\badapter::error::Error\b'
+    - all:
+        - regex: '(^|[^:\w])error::Error\b'
+        - inside: {kind: source_file, stopBy: end, has: {kind: use_declaration, stopBy: end, regex: 'stack_domain_driven_design_core::adapter::(error;|\{[^}]*\berror\b\s*[,}])'}}
+    - all:
+        - regex: '(^|[^:\w])Error\b'
+        - inside: {kind: source_file, stopBy: end, has: {kind: use_declaration, stopBy: end, regex: 'stack_domain_driven_design_core::(adapter::error::|\{.*adapter::error::)(Error\s*[;,}]|\{\s*Error\s*[,}])'}}
+    - has: {kind: type_identifier, stopBy: end, all: [{pattern: $ALIAS}, {inside: {kind: source_file, stopBy: end, has: {kind: use_as_clause, stopBy: end, all: [{has: {field: path, regex: 'adapter::error::Error$'}}, {has: {field: alias, pattern: $ALIAS}}]}}}]}
+    - {kind: type_identifier, all: [{pattern: $ALIAS}, {inside: {kind: source_file, stopBy: end, has: {kind: use_as_clause, stopBy: end, all: [{has: {field: path, regex: 'adapter::error::Error$'}}, {has: {field: alias, pattern: $ALIAS}}]}}}]}
+---
+id: error-flattening
+language: rust
+message: "`$TEXT` turns an error into a text that goes into a field or a variant. Make the error the source of the error that wraps it instead."
+rule:
+  all:
+    - pattern: $TEXT
+    - matches: error-text
+    - any:
+        - matches: text-sink
+        - inside:
+            kind: let_declaration
+            all:
+              - has: {field: pattern, any: [{kind: identifier, pattern: $BINDING}]}
+              - inside:
+                  kind: function_item
+                  stopBy: end
+                  has:
+                    stopBy: end
+                    any:
+                      - {kind: shorthand_field_initializer, matches: text-sink, has: {kind: identifier, pattern: $BINDING}}
+                      - {kind: identifier, pattern: $BINDING, matches: text-sink}
+---
+id: error-mapping
+language: rust
+message: "`map_err` turns an error into a text with `ToString::to_string`. Wrap the error in the error of this concept instead."
+rule:
+  kind: call_expression
+  all:
+    - has: {field: function, regex: '\bmap_err$'}
+    - has: {field: arguments, regex: '^\(\s*(\w+::)*ToString::to_string\s*\)$'}
+---
+id: error-input
+language: rust
+message: "`$PATH` makes an io::Error out of a text. Name the fault in the error of this concept, with its measured values."
+rule:
+  pattern: $PATH
+  kind: scoped_identifier
+  not:
+    inside: {kind: function_item, stopBy: {kind: function_item}, has: {field: parameters, regex: '\bFormatter\b'}}
+  any:
+    - regex: '^(::)?(std::)?io::Error::(other|new)$'
+    - all:
+        - regex: '^Error::(other|new)$'
+        - inside: {kind: source_file, stopBy: end, has: {kind: use_declaration, stopBy: end, regex: '\bio::(Error\b|\{[^}]*\bError\b)'}}

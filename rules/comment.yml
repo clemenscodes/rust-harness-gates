@@ -1,0 +1,25 @@
+id: comment-rust
+language: rust
+message: "a comment, and code must not contain comments. State it in a name or in the book of the crate."
+metadata: {tests: true}
+rule:
+  any:
+    - {kind: line_comment, not: {inside: {any: [{kind: line_comment}, {kind: block_comment}]}}}
+    - kind: block_comment
+    - {kind: attribute_item, regex: '^#\s*\[\s*doc\b'}
+    - {kind: inner_attribute_item, regex: '^#!\s*\[\s*doc\b'}
+---
+id: comment-nix
+language: nix
+message: "a comment, and code must not contain comments."
+rule: {kind: comment}
+---
+id: comment-bash
+language: bash
+message: "a comment, and code must not contain comments."
+rule: {kind: comment, not: {regex: ^#!}}
+---
+id: comment-python
+language: python
+message: "a comment, and code must not contain comments."
+rule: {kind: comment, not: {regex: ^#!}}

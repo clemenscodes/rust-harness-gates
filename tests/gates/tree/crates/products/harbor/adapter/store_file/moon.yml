@@ -1,0 +1,4 @@
+id: "products_harbor_adapter_store_file"
+tags: [crate, infrastructure]
+dependsOn:
+  - products_harbor_core_berth

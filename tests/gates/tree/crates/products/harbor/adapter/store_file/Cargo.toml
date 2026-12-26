@@ -1,0 +1,4 @@
+[package]
+name = "products_harbor_adapter_store_file"
+
+[dependencies]

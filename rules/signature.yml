@@ -1,0 +1,53 @@
+id: signature-try
+language: rust
+message: "`fn $NAME` returns a Result and does not state so. Name it try_ and the caller reads the failure before the body."
+rule:
+  any: [{kind: function_item}, {kind: function_signature_item}]
+  all:
+    - has: {field: name, pattern: $NAME, not: {regex: ^try_}}
+    - has:
+        field: return_type
+        regex: '^(::)?([a-z_]+::)*Result(<|$)|Output\s*=.*Result'
+    - not: {inside: {kind: impl_item, has: {field: trait, regex: ''}, stopBy: {kind: function_item}}}
+    - not: {regex: '^(pub\s+)?(async\s+)?fn main\b'}
+---
+id: signature-count
+language: rust
+message: "`fn $NAME` is named for many things and returns one number. A count is named count, and the plural is the getter of the things."
+rule:
+  any: [{kind: function_item}, {kind: function_signature_item}]
+  all:
+    - has: {field: name, pattern: $NAME, regex: s$, not: {regex: ^count}}
+    - has: {field: return_type, regex: ^usize$}
+    - has: {field: parameters, regex: '^\(\s*&\s*self\s*,?\s*\)$'}
+    - not: {inside: {kind: impl_item, has: {field: trait, regex: ''}, stopBy: {kind: function_item}}}
+---
+id: signature-cast
+language: rust
+message: "an `as` cast outside the body of a From or a TryFrom. Use From, Into or TryFrom."
+rule:
+  any:
+    - {kind: type_cast_expression, has: {field: type, any: [{kind: primitive_type}, {kind: pointer_type}, {regex: ^_$}]}}
+    - {kind: primitive_type, inside: {kind: token_tree}, follows: {regex: ^as$}}
+  not:
+    inside:
+      kind: impl_item
+      stopBy: end
+      has: {field: trait, regex: '^(.*::)?(Try)?From(<|$)'}
+---
+id: signature-suffix
+language: rust
+message: "the number `$NUMBER` wears a type. Annotate the variable instead."
+rule:
+  pattern: $NUMBER
+  any: [{kind: integer_literal, regex: '[ui](8|16|32|64|128|size)$'}, {kind: float_literal, regex: 'f(32|64)$'}, {kind: integer_literal, regex: '^[0-9][0-9_]*f(32|64)$'}]
+---
+id: signature-underscore
+language: rust
+message: "the number `$NUMBER` is broken up by underscores. A number is one number."
+rule: {pattern: $NUMBER, any: [{kind: integer_literal}, {kind: float_literal}], regex: _}
+---
+id: signature-hexadecimal
+language: rust
+message: "the number `$NUMBER` is hexadecimal in lower case. Hexadecimal this repository forms is in upper case."
+rule: {pattern: $NUMBER, kind: integer_literal, regex: '^0x[0-9A-F_]*([a-f][0-9a-fA-F_]*)([ui](8|16|32|64|128|size))?$'}

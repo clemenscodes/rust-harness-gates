@@ -1,0 +1,40 @@
+id: test-program
+language: rust
+message: "a unit test starts no program. Its crate is not excluded by `package(=<crate>)` in the default filter of .config/nextest.toml."
+metadata: {tests: true, unit: true}
+rule: {kind: scoped_identifier, regex: '(^|::)process::Command$|(^|::)Command::new$'}
+---
+id: test-program-use
+language: rust
+message: "a unit test starts no program. Its crate is not excluded by `package(=<crate>)` in the default filter of .config/nextest.toml."
+metadata: {tests: true, unit: true}
+rule:
+  kind: use_declaration
+  regex: '\bprocess::(Command\b|\{[^}]*\bCommand\b)'
+---
+id: test-infrastructure
+language: rust
+message: "a unit test touches no infrastructure, and this source names a library behind it."
+metadata: {tests: true, unit: true}
+rule: {kind: scoped_identifier, regex: '^(TcpListener|TcpStream|UdpSocket)::'}
+---
+id: test-decision
+language: rust
+message: "a decision inside a main. No test reaches a main, so nothing decides there: a main parses the command line, delegates, reports and sets the status."
+files: ['**/src/main.rs']
+rule:
+  any:
+    - kind: if_expression
+    - kind: else_clause
+    - kind: match_expression
+    - kind: while_expression
+    - kind: for_expression
+    - kind: loop_expression
+    - {kind: field_identifier, regex: ^unwrap_or$}
+    - {kind: expression_statement, has: {kind: try_expression}}
+    - {kind: let_declaration, has: {field: value, kind: try_expression}}
+---
+id: test-attribute
+language: rust
+message: "the test attribute does not open the `tests` module at the bottom of the source."
+rule: {kind: attribute_item, regex: '^#\s*\[\s*(test\s*\]|cfg(_attr)?\s*\(.*\btest\b)'}

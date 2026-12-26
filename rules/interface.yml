@@ -1,0 +1,38 @@
+id: interface-glob
+language: rust
+message: "a glob import, which flattens the module of somebody else into this one."
+rule: {kind: use_wildcard}
+---
+id: interface-reach
+language: rust
+message: "a `pub use` that reaches past the own child of this module."
+rule:
+  kind: use_declaration
+  has: {kind: visibility_modifier}
+  not:
+    has:
+      field: argument
+      any:
+        - {kind: scoped_identifier, has: {field: path, kind: identifier}}
+        - {kind: scoped_use_list, has: {field: path, kind: identifier}, not: {has: {field: list, has: {any: [{kind: scoped_identifier}, {kind: scoped_use_list}], stopBy: end}}}}
+        - {kind: use_as_clause, has: {field: path, kind: scoped_identifier, has: {field: path, kind: identifier}}}
+        - {kind: use_wildcard, has: {kind: identifier}}
+---
+id: interface-foreign
+language: rust
+message: "passes on what `$CHILD` contains, and this file declares no child module of that name. A crate publishes types of its own, and an application translates the values of its core into them instead of handing them on."
+rule:
+  kind: use_declaration
+  all:
+    - has: {kind: visibility_modifier}
+    - has:
+        field: argument
+        any:
+          - {kind: scoped_identifier, has: {field: path, kind: identifier, pattern: $CHILD}}
+          - {kind: scoped_use_list, has: {field: path, kind: identifier, pattern: $CHILD}}
+          - {kind: use_as_clause, has: {field: path, has: {field: path, kind: identifier, pattern: $CHILD}}}
+    - not:
+        inside:
+          kind: source_file
+          stopBy: end
+          has: {kind: mod_item, stopBy: end, has: {field: name, pattern: $CHILD}}

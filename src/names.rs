@@ -1,0 +1,168 @@
+use crate::finding::{Fault, Finding};
+use crate::source::Name;
+use crate::tree::Tree;
+use crate::vocabulary::split_words;
+use regex::Regex;
+use serde::Deserialize;
+use std::sync::LazyLock;
+
+#[derive(Deserialize)]
+struct Words {
+    texts: String,
+    nouns: String,
+    term_nouns: String,
+    rule: Vec<Rule>,
+}
+
+#[derive(Clone, Copy, Default, Deserialize, PartialEq)]
+#[serde(rename_all = "snake_case")]
+enum Position {
+    #[default]
+    Any,
+    First,
+    Last,
+    Alone,
+}
+
+#[derive(Clone, Copy, Deserialize)]
+#[serde(rename_all = "snake_case")]
+enum Exception {
+    Nouns,
+    TermNouns,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Rule {
+    #[serde(default = "word_gate")]
+    gate: String,
+    #[serde(default)]
+    kinds: Vec<String>,
+    #[serde(default)]
+    position: Position,
+    #[serde(default)]
+    words: String,
+    #[serde(default, deserialize_with = "serde_pattern::deserialize")]
+    pattern: Option<Regex>,
+    except: Option<Exception>,
+    #[serde(default)]
+    production: bool,
+    #[serde(default, deserialize_with = "serde_pattern::deserialize")]
+    admitted_paths: Option<Regex>,
+    message: String,
+}
+
+mod serde_pattern {
+    use super::Regex;
+    use serde::{Deserialize, Deserializer, de::Error};
+
+    pub fn deserialize<'text, D: Deserializer<'text>>(input: D) -> Result<Option<Regex>, D::Error> {
+        let text = String::deserialize(input)?;
+        Regex::new(&text).map(Some).map_err(D::Error::custom)
+    }
+}
+
+static WORDS: LazyLock<Words> = LazyLock::new(|| {
+    toml::from_str(include_str!("../words.toml")).expect("words.toml")
+});
+
+fn word_gate() -> String {
+    String::from("word")
+}
+
+fn lists(words: &str, word: &str) -> bool {
+    words.split_whitespace().any(|listed| listed == word)
+}
+
+impl Rule {
+    fn refuses(&self, path: &str, name: &Name, words: &[String], nouns: &[String]) -> bool {
+        let kind = if name.kind == "test" { "function" } else { &name.kind };
+        let judged = match self.kinds.as_slice() {
+            [] => !matches!(kind, "term" | "program" | "constructor"),
+            kinds => kinds.iter().any(|judged| judged == kind),
+        };
+        if !judged {
+            return false;
+        }
+        if self.production && !name.production {
+            return false;
+        }
+        if self.admitted_paths.as_ref().is_some_and(|paths| paths.is_match(path)) {
+            return false;
+        }
+        let snake = words.join("_");
+        let first = words.iter().find(|word| *word != "try" || words.len() == 1);
+        let candidates: Vec<&str> = match self.position {
+            Position::Any if self.pattern.is_some() => vec![&snake],
+            Position::Any => words.iter().map(String::as_str).collect(),
+            Position::First => first.into_iter().map(String::as_str).collect(),
+            Position::Last => words.last().into_iter().map(String::as_str).collect(),
+            Position::Alone => vec![&snake],
+        };
+        candidates.into_iter().any(|word| {
+            let exempt = self.except.is_some_and(|exception| {
+                let listed = match exception {
+                    Exception::Nouns => &WORDS.nouns,
+                    Exception::TermNouns => &WORDS.term_nouns,
+                };
+                lists(listed, word) || nouns.iter().any(|noun| noun.eq_ignore_ascii_case(word))
+            });
+            let matches = self.pattern.as_ref().is_some_and(|pattern| pattern.is_match(word));
+            !exempt && (matches || lists(&self.words, word))
+        })
+    }
+}
+
+pub fn text_words(text: &str) -> impl Iterator<Item = (usize, String)> {
+    text.lines().enumerate().flat_map(|(index, line)| {
+        let words = split_words(line).into_iter().map(|word| word.to_lowercase());
+        words.filter(|word| lists(&WORDS.texts, word)).map(move |word| (index + 1, word))
+    })
+}
+
+fn judge_name(path: &str, name: &Name, nouns: &[String]) -> Option<Finding> {
+    let words: Vec<String> = split_words(&name.text)
+        .iter()
+        .map(|word| word.to_lowercase())
+        .collect();
+    let rule = WORDS.rule.iter().find(|rule| rule.refuses(path, name, &words, nouns))?;
+    let message = format!("`{}` {}", name.text, rule.message);
+    Some(Finding::at(&rule.gate, path, name.position, message))
+}
+
+pub fn judge(tree: &Tree) -> Result<Vec<Finding>, Fault> {
+    let nouns = &tree.setting.nouns;
+    let mut findings = Vec::new();
+    for file in &tree.files {
+        for (line, word) in text_words(&file.text) {
+            let message = format!(
+                "`{word}` is wrong in every technical text. State what the thing is and what it does."
+            );
+            findings.push(Finding::at("word", &file.path, (line, 1), message));
+        }
+    }
+    for source in &tree.sources {
+        let names = source.declarations.iter();
+        findings.extend(names.filter_map(|name| judge_name(&source.path, name, nouns)));
+    }
+    for item in &tree.crates {
+        let manifest = format!("{}/Cargo.toml", item.directory);
+        let package = Name {
+            kind: "module".into(),
+            text: item.name.clone(),
+            position: (1, 1),
+            production: true,
+        };
+        findings.extend(judge_name(&manifest, &package, nouns));
+        for term in item.terms.keys() {
+            let term = Name {
+                kind: "term".into(),
+                text: term.clone(),
+                position: (1, 1),
+                production: true,
+            };
+            findings.extend(judge_name(&item.vocabulary_path(), &term, nouns));
+        }
+    }
+    Ok(findings)
+}

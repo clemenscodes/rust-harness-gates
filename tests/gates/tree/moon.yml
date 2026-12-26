@@ -1,0 +1,6 @@
+tasks:
+  nix/build/gates:
+    command: 'nix build .#checks.x86_64-linux.gates'
+    inputs: ['/crates/**/*', '/Cargo.toml', 'moon.yml']
+  ci:
+    deps: []

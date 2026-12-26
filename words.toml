@@ -1,0 +1,164 @@
+texts = """
+carry carries carried carrying corpus corpora hold holds holding held lie lies lying lay lain
+sit sits sitting sat stand stands standing stood
+"""
+
+nouns = """
+beginning being binding ceiling encoding ending feed finding heading king listing meaning naming
+need packing padding plumbing posting red ring seed setting shared sibling speed spelling string
+tooling extended
+"""
+
+term_nouns = """
+beginning being binding ceiling encoding ending feed finding heading listing meaning naming need
+packing padding recording red ring seed setting speed spelling
+"""
+
+[[rule]]
+words = "say says said saying speak speaks spoke spoken speaking tell tells told telling ask asks asked asking"
+message = "contains a refused verb. Nothing here speaks: a program requests and responds."
+
+[[rule]]
+words = "aim aims aimed aiming"
+message = "contains a refused verb. A pointer points, it never aims."
+
+[[rule]]
+words = "nought noughts"
+message = "contains nought. Write zero."
+
+[[rule]]
+words = "place places"
+message = "contains place. A value that states where a thing is names that thing: an offset, an address, a position, a slot."
+
+[[rule]]
+words = "whole"
+message = "contains whole. State the thing without it."
+
+[[rule]]
+words = "reading readings"
+message = "contains reading, which is the act and never the thing. Name what came out of it."
+
+[[rule]]
+words = "written given at of over wrote number numbers found one other later behind rest"
+message = "contains a word that names nothing. State what the value is."
+
+[[rule]]
+words = "refuse refuses refused refusing refusal refusals"
+admitted_paths = '^(crates/gates|nix/flake/checks|\.claude/hooks)/'
+message = "contains a word of a refusal, and only a gate refuses. In the code a failure is an error."
+
+[[rule]]
+pattern = '(^|_)(an?|the|one|every|each|its|their|no|unbroken|first|last)_runs?(_|$)|(^|_)runs?_of(_|$)'
+message = "calls a thing a run. A process runs and nothing else does."
+
+[[rule]]
+kinds = ["function"]
+position = "first"
+words = "get make build run do handle process execute apply perform"
+message = "begins with a verb that names no work. Name the real work of the function."
+
+[[rule]]
+kinds = ["function"]
+position = "first"
+words = "take takes find collect"
+message = "is named for what a person does. Name what the program does."
+
+[[rule]]
+kinds = ["function"]
+position = "first"
+words = "print"
+message = "begins with print. Implement Display and let the call site print."
+
+[[rule]]
+kinds = ["function"]
+pattern = '^(new|with_.*|with)$'
+message = "is a constructor of its own. Every constructor is From or TryFrom."
+
+[[rule]]
+kinds = ["function"]
+position = "alone"
+words = "first last end inside"
+message = "names a position and never a thing. State the first, the last or the end of what."
+
+[[rule]]
+kinds = ["function"]
+position = "alone"
+words = "reads refuses writes taken waiting wanted shown kept settled made describes covers mapped readable done own"
+message = "states only that something happened. Name the work or the thing."
+
+[[rule]]
+kinds = ["module"]
+position = "alone"
+words = "strip parse unpack load sync"
+message = "is an activity and no thing. A module is named for what it is."
+
+[[rule]]
+kinds = ["module", "value", "constant"]
+position = "alone"
+words = "util utils helpers common misc shared"
+message = "marks a concept nobody has found yet. Name the concept."
+
+[[rule]]
+kinds = ["module", "value", "constant"]
+position = "alone"
+words = "helper"
+production = true
+message = "marks a concept nobody has found yet. Name the concept."
+
+[[rule]]
+kinds = ["value", "constant"]
+position = "alone"
+words = """
+reads refuses writes taken waiting wanted shown kept settled made describes covers mapped readable
+done own read walked gathered folded trimmed satisfied finished annotated marked padded named opens
+kill resolve cut there here
+"""
+message = "is named for an act and not for what the value is."
+
+[[rule]]
+kinds = ["value", "constant"]
+position = "alone"
+words = "first last start end inside"
+message = "names a position and never a thing. State the first, the last, the start or the end of what."
+
+[[rule]]
+kinds = ["value", "constant"]
+position = "alone"
+words = """
+two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen
+seventeen eighteen nineteen twenty thirty forty fifty sixty seventy eighty ninety hundred thousand
+million
+"""
+message = "is a number. It counts and never states what the value is."
+
+[[rule]]
+kinds = ["value", "constant"]
+position = "last"
+pattern = '[a-z]ed$'
+except = "nouns"
+message = "is a past tense alone. Name what the value is, not what was done to it."
+
+[[rule]]
+kinds = ["value", "constant"]
+position = "last"
+pattern = '[a-z]ing$'
+except = "nouns"
+message = "is named for the act that made it. Name what the value is."
+
+[[rule]]
+gate = "participle"
+kinds = ["term"]
+position = "last"
+pattern = '(ed|ing)$'
+except = "term_nouns"
+message = "has a participle as its head, its last word. A term names a thing. If the head really is a noun, the owner adds it to `nouns` in gates/setting.toml."
+
+[[rule]]
+gate = "participle"
+kinds = ["term"]
+position = "last"
+words = """
+written given taken found kept made shown done gone known seen built sent spent lost left brought
+bought thought told sold
+"""
+message = "has a participle as its head, its last word. A term names a thing."

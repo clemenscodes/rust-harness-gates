@@ -1,0 +1,6 @@
+[package]
+name = "products_harbor_command_line"
+
+[dependencies]
+products_harbor_adapter_store.workspace = true
+products_harbor_application.workspace = true

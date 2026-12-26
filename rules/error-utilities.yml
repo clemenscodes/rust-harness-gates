@@ -1,0 +1,62 @@
+id: error-name
+language: rust
+rule:
+  kind: identifier
+  pattern: $E
+  any:
+    - regex: ^(error|.*_error)$
+    - inside:
+        kind: source_file
+        stopBy: end
+        has:
+          stopBy: end
+          any:
+            - {kind: tuple_struct_pattern, all: [{has: {field: type, regex: ^Err$}}, {has: {kind: identifier, nthChild: 2, pattern: $E}}]}
+            - kind: call_expression
+              all:
+                - has: {field: function, regex: '\bmap_err$'}
+                - has: {field: arguments, has: {kind: closure_expression, has: {field: parameters, has: {kind: identifier, pattern: $E}}}}
+---
+id: error-text
+language: rust
+rule:
+  all:
+    - any:
+        - kind: call_expression
+          has: {field: function, kind: field_expression, all: [{has: {field: field, regex: ^to_string$}}, {has: {field: value, matches: error-name}}]}
+        - kind: macro_invocation
+          all:
+            - has: {field: macro, regex: ^format$}
+            - any:
+                - has: {kind: token_tree, has: {matches: error-name, stopBy: end, not: {any: [{precedes: {regex: '^\.$'}}, {follows: {regex: '^\.$'}}]}}}
+                - has: {kind: token_tree, regex: '\{([a-z][a-z0-9_]*_)?error(:[^}]*)?\}'}
+                - all:
+                    - has: {kind: token_tree, regex: '\{[a-z_][a-z0-9_]*(:[^}]*)?\}'}
+                    - inside: {kind: closure_expression, stopBy: end, inside: {kind: arguments, inside: {kind: call_expression, has: {field: function, regex: '\bmap_err$'}}}}
+    - not:
+        inside: {kind: function_item, stopBy: {kind: function_item}, has: {field: parameters, regex: '\bFormatter\b'}}
+---
+id: text-sink
+language: rust
+rule:
+  any:
+    - {inside: {kind: field_initializer, field: value, not: {has: {field: field, regex: ^foreign_message$}}}}
+    - inside:
+        kind: arguments
+        stopBy: {any: [{kind: arguments}, {kind: block}, {kind: field_initializer_list}, {kind: token_tree}, {kind: match_block}]}
+        inside: {kind: call_expression, has: {field: function, regex: '(^|::|\.)([A-Z][A-Za-z0-9_]*|map_err|ok_or|ok_or_else)$'}}
+    - {kind: shorthand_field_initializer, not: {regex: ^foreign_message$}}
+---
+id: error-type
+language: rust
+rule:
+  any: [{kind: struct_item}, {kind: enum_item}]
+  has: {field: name, regex: Error$}
+---
+id: error-slot
+language: rust
+rule:
+  any:
+    - kind: field_declaration
+    - any: [{kind: type_identifier}, {kind: scoped_type_identifier}, {kind: generic_type}, {kind: reference_type}, {kind: array_type}, {kind: tuple_type}, {kind: dynamic_type}]
+      inside: {kind: ordered_field_declaration_list}

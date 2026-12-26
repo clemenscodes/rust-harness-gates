@@ -1,0 +1,349 @@
+use crate::finding::{Fault, Finding};
+use crate::tree::{File, Tree};
+use serde::Deserialize;
+use std::collections::{BTreeMap, BTreeSet};
+use std::fs;
+use std::path::{Path, PathBuf};
+use std::process::Command;
+
+#[derive(Default, Deserialize)]
+#[serde(default)]
+struct Manifest {
+    package: Package,
+    dependencies: toml::Table,
+    #[serde(rename = "dev-dependencies")]
+    development_dependencies: toml::Table,
+    target: BTreeMap<String, Manifest>,
+    lints: toml::Table,
+    workspace: Workspace,
+}
+
+#[derive(Default, Deserialize)]
+#[serde(default)]
+struct Package {
+    name: String,
+}
+
+#[derive(Default, Deserialize)]
+#[serde(default)]
+struct Workspace {
+    members: BTreeSet<String>,
+    dependencies: toml::Table,
+    lints: toml::Table,
+}
+
+#[derive(Default, Deserialize)]
+#[serde(default)]
+pub struct Project {
+    pub id: String,
+    pub tags: Vec<String>,
+    #[serde(rename = "dependsOn")]
+    depends_on: Vec<Relation>,
+}
+
+#[derive(Deserialize)]
+#[serde(untagged)]
+enum Relation {
+    Production(String),
+    Scoped {
+        id: String,
+        #[serde(default)]
+        scope: String,
+    },
+}
+
+pub struct Dependency {
+    pub name: String,
+    pub development: bool,
+    pub directory: Option<String>,
+}
+
+pub struct Crate {
+    pub directory: String,
+    pub name: String,
+    pub dependencies: Vec<Dependency>,
+    pub project: Option<Project>,
+    pub terms: BTreeMap<String, String>,
+    pub program: bool,
+}
+
+#[derive(Deserialize)]
+struct Metadata {
+    packages: Vec<ForeignPackage>,
+}
+
+#[derive(Deserialize)]
+struct ForeignPackage {
+    name: String,
+    source: Option<String>,
+    manifest_path: PathBuf,
+    dependencies: Vec<ForeignDependency>,
+}
+
+#[derive(Deserialize)]
+struct ForeignDependency {
+    name: String,
+    kind: Option<String>,
+}
+
+fn parse_manifest(file: &File) -> Result<Manifest, Fault> {
+    toml::from_str(&file.text).map_err(|error| Fault::at(&file.path)(&error))
+}
+
+impl Manifest {
+    fn dependencies(&self, workspace: &Workspace, directory: &str) -> Vec<Dependency> {
+        let tables = [(false, &self.dependencies), (true, &self.development_dependencies)];
+        let mut dependencies = Vec::new();
+        for (development, table) in tables {
+            for (name, entry) in table {
+                let own = entry.get("path").and_then(toml::Value::as_str);
+                let shared = workspace
+                    .dependencies
+                    .get(name)
+                    .and_then(|entry| entry.get("path")?.as_str());
+                let own = own.map(|path| resolve(directory, path));
+                let directory = own.or_else(|| shared.map(|path| resolve("", path)));
+                dependencies.push(Dependency { name: name.clone(), development, directory });
+            }
+        }
+        let platforms = self.target.values();
+        dependencies
+            .extend(platforms.flat_map(|manifest| manifest.dependencies(workspace, directory)));
+        dependencies
+    }
+}
+
+fn resolve(directory: &str, path: &str) -> String {
+    let mut segments: Vec<&str> = Vec::new();
+    for segment in directory.split('/').chain(path.split('/')) {
+        match segment {
+            "" | "." => {}
+            ".." => drop(segments.pop()),
+            _ => segments.push(segment),
+        }
+    }
+    segments.join("/")
+}
+
+impl Crate {
+    pub fn read(files: &[File]) -> Result<Vec<Self>, Fault> {
+        let find = |path: String| files.iter().find(move |file| file.path == path);
+        let workspace = match find("Cargo.toml".into()) {
+            Some(file) => parse_manifest(file)?.workspace,
+            None => Workspace::default(),
+        };
+        let mut crates = Vec::new();
+        for file in files.iter().filter(|file| file.path.starts_with("crates/")) {
+            let Some(directory) = file.path.strip_suffix("/Cargo.toml") else {
+                continue;
+            };
+            let manifest = parse_manifest(file)?;
+            let project = match find(format!("{directory}/moon.yml")) {
+                Some(file) => Some(
+                    ast_grep_config::from_str(&file.text)
+                        .map_err(|error| Fault::at(&file.path)(&error))?,
+                ),
+                None => None,
+            };
+            let terms = match find(format!("{directory}/vocabulary.toml")) {
+                Some(file) => {
+                    toml::from_str(&file.text).map_err(|error| Fault::at(&file.path)(&error))?
+                }
+                None => BTreeMap::new(),
+            };
+            crates.push(Self {
+                directory: directory.to_string(),
+                dependencies: manifest.dependencies(&workspace, directory),
+                name: manifest.package.name,
+                project,
+                terms,
+                program: find(format!("{directory}/src/main.rs")).is_some(),
+            });
+        }
+        Ok(crates)
+    }
+
+    pub fn read_foreign(root: &Path) -> Result<Vec<Self>, Fault> {
+        let fault = Fault::at("cargo metadata");
+        let mut command = Command::new("cargo");
+        command.args(["metadata", "--locked", "--format-version", "1"]).current_dir(root);
+        let output = command.output().map_err(|error| fault(&error))?;
+        if !output.status.success() {
+            return Err(fault(&String::from_utf8_lossy(&output.stderr)));
+        }
+        let metadata: Metadata = serde_json::from_slice(&output.stdout)
+            .map_err(|error| fault(&error))?;
+        let mut crates = Vec::new();
+        for package in metadata.packages.into_iter().filter(|package| package.source.is_some()) {
+            let path = package.manifest_path.with_file_name("vocabulary.toml");
+            let Ok(text) = fs::read_to_string(&path) else {
+                continue;
+            };
+            let dependencies = package.dependencies.into_iter().map(|dependency| Dependency {
+                development: dependency.kind.is_some(),
+                name: dependency.name,
+                directory: None,
+            });
+            crates.push(Self {
+                directory: format!("crates/{}", package.name.replace('_', "/")),
+                name: package.name,
+                dependencies: dependencies.collect(),
+                project: None,
+                terms: toml::from_str(&text).map_err(|error| Fault::at(path.display())(&error))?,
+                program: false,
+            });
+        }
+        Ok(crates)
+    }
+
+    pub fn vocabulary_path(&self) -> String {
+        format!("{}/vocabulary.toml", self.directory)
+    }
+
+    pub fn expected_name(&self) -> String {
+        self.directory.trim_start_matches("crates/").replace('/', "_")
+    }
+
+    fn dependency_scopes(&self) -> BTreeMap<String, &'static str> {
+        let local = self.dependencies.iter().filter_map(|dependency| {
+            let name = dependency
+                .directory
+                .as_ref()?
+                .trim_start_matches("crates/")
+                .replace('/', "_");
+            Some((name, if dependency.development { "development" } else { "production" }))
+        });
+        let mut scopes = BTreeMap::new();
+        for (name, scope) in local {
+            let entry = scopes.entry(name).or_insert(scope);
+            if scope == "production" {
+                *entry = scope;
+            }
+        }
+        scopes
+    }
+}
+
+impl Project {
+    fn relation_scopes(&self) -> BTreeMap<String, &str> {
+        let scopes = self.depends_on.iter().map(|relation| match relation {
+            Relation::Production(id) => (id.clone(), "production"),
+            Relation::Scoped { id, scope } if scope.is_empty() => (id.clone(), "production"),
+            Relation::Scoped { id, scope } => (id.clone(), scope.as_str()),
+        });
+        scopes.collect()
+    }
+}
+
+pub fn judge(tree: &Tree) -> Vec<Finding> {
+    let mut findings = judge_manifests(tree);
+    for item in &tree.crates {
+        let expected = item.expected_name();
+        let mut report = |gate: &str, file: &str, message: String| {
+            findings.push(Finding::of(gate, &format!("{}/{file}", item.directory), message));
+        };
+        if item.name != expected {
+            report(
+                "crate-name",
+                "Cargo.toml",
+                format!("the crate is named `{}`, and its path names it `{expected}`.", item.name),
+            );
+        }
+        let Some(project) = &item.project else {
+            report(
+                "dependencies",
+                "moon.yml",
+                "the crate has no moon.yml, so moon knows nothing of it.".into(),
+            );
+            continue;
+        };
+        if project.id != expected {
+            report(
+                "crate-name",
+                "moon.yml",
+                format!(
+                    "the project of moon is `{}`, and its path names it `{expected}`.",
+                    project.id
+                ),
+            );
+        }
+        let (named, related) = (item.dependency_scopes(), project.relation_scopes());
+        for (name, scope) in &named {
+            if related.get(name) != Some(scope) {
+                report(
+                    "dependencies",
+                    "moon.yml",
+                    format!(
+                        "the dependsOn leaves out the {scope} dependency `{name}` of the Cargo.toml, so neither the cache nor the constraints of moon see it."
+                    ),
+                );
+            }
+        }
+        for name in related.keys().filter(|name| !named.contains_key(*name)) {
+            report(
+                "dependencies",
+                "moon.yml",
+                format!("the dependsOn names `{name}`, which the Cargo.toml never names."),
+            );
+        }
+    }
+    findings
+}
+
+fn judge_manifests(tree: &Tree) -> Vec<Finding> {
+    let mut findings = Vec::new();
+    let manifests = tree.files.iter().filter(|file| {
+        file.path == "Cargo.toml"
+            || (file.path.starts_with("crates/") && file.path.ends_with("/Cargo.toml"))
+    });
+    for file in manifests {
+        let Ok(manifest) = parse_manifest(file) else {
+            continue;
+        };
+        let level = |lints: &toml::Table| {
+            lints.get("rust").and_then(|table| table.get("unsafe_code")).cloned()
+        };
+        if file.path != "Cargo.toml" {
+            if level(&manifest.lints).is_some() {
+                findings.push(Finding::of(
+                    "unsafe-code",
+                    &file.path,
+                    "sets the lint unsafe_code outside the manifest of the workspace.".into(),
+                ));
+            }
+            continue;
+        }
+        if level(&manifest.workspace.lints).as_ref().and_then(toml::Value::as_str) != Some("forbid")
+        {
+            findings.push(Finding::of(
+                "unsafe-code",
+                &file.path,
+                "the manifest of the workspace must forbid unsafe_code.".into(),
+            ));
+        }
+        let directories: BTreeSet<String> = tree
+            .crates
+            .iter()
+            .map(|item| item.directory.clone())
+            .collect();
+        let members: BTreeSet<String> = manifest
+            .workspace
+            .members
+            .into_iter()
+            .filter(|member| member != "gates")
+            .collect();
+        for directory in members.symmetric_difference(&directories) {
+            let state = if members.contains(directory) {
+                "is a member without a crate"
+            } else {
+                "is a crate that is no member"
+            };
+            findings.push(Finding::of(
+                "dependencies",
+                &file.path,
+                format!("`{directory}` {state}."),
+            ));
+        }
+    }
+    findings
+}

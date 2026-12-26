@@ -1,0 +1,108 @@
+use crate::finding::{Fault, Finding};
+use crate::source::{Root, Syntax};
+use crate::tree::Tree;
+use ast_grep_config::{
+    DeserializeEnv, GlobalRules, RuleCollection, SerializableGlobalRule, from_multiple,
+    from_yaml_string,
+};
+use ast_grep_language::SupportLang;
+use include_dir::{Dir, include_dir};
+use serde::Deserialize;
+use std::path::Path;
+use std::sync::LazyLock;
+
+pub const END_TO_END_SETTING: &str = ".config/nextest.toml";
+
+static FILES: Dir<'_> = include_dir!("$CARGO_MANIFEST_DIR/rules");
+static NAMES: LazyLock<RuleCollection<SupportLang>> = LazyLock::new(|| read(&["names"]));
+static RULES: LazyLock<RuleCollection<SupportLang>> = LazyLock::new(|| {
+    let gates: Vec<&str> = gates().filter(|gate| *gate != "names").collect();
+    read(&gates)
+});
+
+#[derive(Default, Deserialize)]
+#[serde(default)]
+struct Scope {
+    tests: bool,
+    unit: bool,
+}
+
+#[derive(Deserialize)]
+struct Header {
+    id: String,
+    #[serde(default)]
+    metadata: Scope,
+}
+
+static SCOPES: LazyLock<Vec<Header>> = LazyLock::new(|| {
+    let texts = gates().map(text);
+    texts.flat_map(|text| from_multiple::<Header>(text).expect("a header of a rule")).collect()
+});
+
+fn text(gate: &str) -> &'static str {
+    let file = FILES.get_file(format!("{gate}.yml")).expect("a file of rules");
+    file.contents_utf8().expect("a text")
+}
+
+fn gates() -> impl Iterator<Item = &'static str> {
+    let stems = FILES.files().filter_map(|file| file.path().file_stem()?.to_str());
+    stems.filter(|stem| !stem.ends_with("-utilities"))
+}
+
+fn read(gates: &[&str]) -> RuleCollection<SupportLang> {
+    let utilities = from_multiple::<SerializableGlobalRule<SupportLang>>(text("error-utilities"))
+        .expect("the utilities of the rules");
+    let globals: GlobalRules = DeserializeEnv::parse_global_utils(utilities)
+        .expect("the utilities");
+    let mut rules = Vec::new();
+    for gate in gates {
+        let parsed = from_yaml_string(text(gate), &globals);
+        rules.extend(parsed.unwrap_or_else(|error| panic!("rules/{gate}.yml: {error:?}")));
+    }
+    RuleCollection::try_new(rules).expect("the globs of the rules")
+}
+
+pub fn names<'tree>(
+    language: SupportLang,
+    syntax: &'tree Root,
+) -> Vec<(&'static str, Syntax<'tree>)> {
+    let mut names = Vec::new();
+    for rule in NAMES.get_rule_from_lang(Path::new(""), language) {
+        let root = syntax.root();
+        let nodes = root.find_all(&rule.matcher).map(|found| found.get_node().clone());
+        names.extend(nodes.map(|node| (rule.message.as_str(), node)));
+    }
+    names
+}
+
+pub fn is_end_to_end(setting: &str, package: &str) -> bool {
+    setting.contains(&format!("package(={package})"))
+}
+
+pub fn judge(tree: &Tree) -> Result<Vec<Finding>, Fault> {
+    let end_to_end = tree.text(END_TO_END_SETTING).unwrap_or_default();
+    let mut findings = Vec::new();
+    for source in &tree.sources {
+        let owner = tree.crate_of(&source.path);
+        let unit = owner.is_none_or(|item| !is_end_to_end(end_to_end, &item.name));
+        for rule in RULES.get_rule_from_lang(Path::new(&source.path), source.language) {
+            let header = SCOPES.iter().find(|header| header.id == rule.id).expect("a header");
+            if header.metadata.unit && !unit {
+                continue;
+            }
+            let gate = gates()
+                .filter(|gate| rule.id.starts_with(gate))
+                .max_by_key(|gate| gate.len());
+            let gate = gate.expect("the id of a rule begins with its gate");
+            for found in source.syntax.root().find_all(&rule.matcher) {
+                if header.metadata.tests || found.range().start < source.production_end {
+                    let start = found.start_pos();
+                    let position = (start.line() + 1, start.column(&found) + 1);
+                    let message = rule.get_message(&found);
+                    findings.push(Finding::at(gate, &source.path, position, message));
+                }
+            }
+        }
+    }
+    Ok(findings)
+}

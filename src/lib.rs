@@ -1,0 +1,114 @@
+mod book;
+mod commit;
+mod coverage;
+mod finding;
+mod graph;
+mod interface;
+mod layer;
+mod names;
+mod outputs;
+mod program;
+mod rules;
+mod setting;
+mod sibling;
+mod source;
+mod tree;
+mod vocabulary;
+
+use finding::{Fault, Finding};
+use std::env;
+use std::path::Path;
+use std::process::ExitCode;
+use tree::Tree;
+
+const USAGE: &str = "\
+gates check              judge the tree in the current directory
+gates book               print the book of terms of every crate
+gates coverage <crate>   run the tests of a crate and judge the regions they reach
+gates commit <file>      judge the message of a commit";
+
+pub fn main() -> ExitCode {
+    let arguments: Vec<String> = env::args().skip(1).collect();
+    let words: Vec<&str> = arguments.iter().map(String::as_str).collect();
+    let root = Path::new(".");
+    let outcome = match words.as_slice() {
+        ["check"] => check(root),
+        ["book"] => Tree::read(root).and_then(|tree| book::write(&tree)),
+        ["coverage", package] => coverage::judge(package),
+        ["commit", file] => commit::judge(Path::new(file)),
+        _ => Err(Fault::from(USAGE)),
+    };
+    match outcome {
+        Ok(findings) if findings.is_empty() => ExitCode::SUCCESS,
+        Ok(findings) => {
+            for finding in &findings {
+                println!("{finding}");
+            }
+            println!("[GATES] {} findings.", findings.len());
+            ExitCode::FAILURE
+        }
+        Err(fault) => {
+            eprintln!("[GATES] {fault}");
+            ExitCode::from(2)
+        }
+    }
+}
+
+fn check(root: &Path) -> Result<Vec<Finding>, Fault> {
+    let tree = Tree::read(root)?;
+    let mut findings = judge(&tree)?;
+    findings.extend(program::judge(&tree)?);
+    if findings.is_empty() {
+        println!(
+            "[GATES] {} files and {} crates keep to every rule.",
+            tree.files.len(),
+            tree.crates.len()
+        );
+    }
+    Ok(findings)
+}
+
+fn judge(tree: &Tree) -> Result<Vec<Finding>, Fault> {
+    let mut findings = rules::judge(tree)?;
+    findings.extend(names::judge(tree)?);
+    findings.extend(vocabulary::judge(tree)?);
+    findings.extend(book::judge(tree)?);
+    findings.extend(graph::judge(tree));
+    findings.extend(layer::judge(tree)?);
+    findings.extend(sibling::judge(tree));
+    findings.extend(outputs::judge(tree)?);
+    findings.extend(interface::judge(tree));
+    findings.retain(|finding| !tree.setting.admits(finding));
+    findings.sort();
+    findings.dedup();
+    Ok(findings)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::fs;
+
+    fn judge_case(name: &str) {
+        let case = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests").join(name);
+        let tree = Tree::read(&case.join("tree")).expect("a tree");
+        let findings: Vec<String> = judge(&tree)
+            .expect("findings")
+            .iter()
+            .map(Finding::to_string)
+            .collect();
+        let expectation = fs::read_to_string(case.join("expectation.txt")).unwrap_or_default();
+        let findings = findings.join("\n") + "\n";
+        assert!(findings == expectation, "the findings of {name} are now:\n{findings}");
+    }
+
+    #[test]
+    fn every_gate_reports_its_findings() {
+        judge_case("gates");
+    }
+
+    #[test]
+    fn the_rules_of_errors_report_their_findings() {
+        judge_case("errors");
+    }
+}

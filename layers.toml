@@ -1,0 +1,19 @@
+[[layer]]
+name = "domain"
+segment = "core"
+type = "DomainLayer"
+
+[[layer]]
+name = "application"
+segment = "application"
+type = "ApplicationLayer"
+
+[[layer]]
+name = "infrastructure"
+segment = "adapter"
+type = "InfrastructureLayer"
+
+[[layer]]
+name = "presentation"
+segment = "presentation"
+type = "PresentationLayer"

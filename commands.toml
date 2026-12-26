@@ -1,0 +1,28 @@
+[[command]]
+gate = "format"
+words = ["nixfmt", "--check"]
+files = '\.nix$'
+
+[[command]]
+gate = "statix"
+words = ["statix", "check", "."]
+
+[[command]]
+gate = "deadnix"
+words = ["deadnix", "--fail", "."]
+
+[[command]]
+gate = "shell"
+words = ["shellcheck"]
+shebang = '^#!/.*sh'
+
+[[command]]
+gate = "rustfmt"
+words = ["cargo", "fmt", "--all", "--check"]
+
+[[command]]
+gate = "book"
+words = ["mdbook", "build", "--dest-dir", "$scratch"]
+files = '(^|/)book\.toml$'
+directories = true
+refused_output = " WARN "

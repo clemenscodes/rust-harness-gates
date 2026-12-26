@@ -1,0 +1,17 @@
+[workspace]
+members = [
+  "crates/products/harbor/adapter/store",
+  "crates/products/harbor/adapter/store_file",
+  "crates/products/harbor/application",
+  "crates/products/harbor/command_line",
+  "crates/products/harbor/pier",
+  "gates",
+]
+
+[workspace.lints.rust]
+unsafe_code = "deny"
+
+[workspace.dependencies]
+products_harbor_adapter_store = { path = "crates/products/harbor/adapter/store" }
+products_harbor_application = { path = "crates/products/harbor/application" }
+products_harbor_core_berth = { path = "crates/products/harbor/core/berth" }
