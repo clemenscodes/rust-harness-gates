@@ -1,3 +1,5 @@
 accept
+connect
 TlsAcceptor
+TlsConnector
 tokio_rustls

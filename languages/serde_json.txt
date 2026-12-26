@@ -3,6 +3,7 @@ as_array_mut
 as_object
 as_object_mut
 as_str
+as_u64
 Category
 classify
 Data

@@ -1,4 +1,4 @@
-id: "harbor_adapter_store_file"
+id: "harbor_infrastructure_store_file"
 tags: [crate, infrastructure]
 dependsOn:
   - harbor_core_berth

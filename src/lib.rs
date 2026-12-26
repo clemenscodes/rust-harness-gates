@@ -24,7 +24,8 @@ use tree::Tree;
 const USAGE: &str = "\
 gates check              judge the tree in the current directory
 gates book               print the book of terms of every crate
-gates coverage <crate>   run the tests of a crate and judge the regions they reach
+gates coverage <crate>   run the tests of a crate and judge the regions they reach,
+                         with every further argument passed to cargo
 gates commit <file>      judge the message of a commit";
 
 pub fn main() -> ExitCode {
@@ -34,7 +35,7 @@ pub fn main() -> ExitCode {
     let outcome = match words.as_slice() {
         ["check"] => check(root),
         ["book"] => Tree::read(root).and_then(|tree| book::write(&tree)),
-        ["coverage", package] => coverage::judge(package),
+        ["coverage", package, arguments @ ..] => coverage::judge(package, arguments),
         ["commit", file] => commit::judge(Path::new(file)),
         _ => Err(Fault::from(USAGE)),
     };

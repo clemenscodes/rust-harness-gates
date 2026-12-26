@@ -2,4 +2,4 @@ id: "harbor_application"
 tags: [crate, application]
 dependsOn:
   - harbor_core_berth
-  - harbor_adapter_store
+  - harbor_infrastructure_store

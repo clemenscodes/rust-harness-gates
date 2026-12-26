@@ -78,6 +78,12 @@ fn moor_all(ship_moored: u32, helper: u32) -> u32 {
     1
 }
 
+#[component]
+fn Quay() -> u32 {
+    let depth = 1;
+    depth
+}
+
 macro_rules! berth { ($depth:expr) => { $depth as u32 }; }
 
 #[cfg(test)]

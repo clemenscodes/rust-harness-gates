@@ -63,7 +63,7 @@ fn output(command: &mut Command) -> Result<Vec<u8>, Fault> {
     }
 }
 
-pub fn judge(package: &str) -> Result<Vec<Finding>, Fault> {
+pub fn judge(package: &str, arguments: &[&str]) -> Result<Vec<Finding>, Fault> {
     let target = std::env::var_os("CARGO_TARGET_DIR").unwrap_or_else(|| "target".into());
     let directory = Path::new(&target).join(format!("coverage_profiles/{}", process::id()));
     fs::create_dir_all(&directory).map_err(|error| Fault::at(directory.display())(&error))?;
@@ -72,7 +72,7 @@ pub fn judge(package: &str) -> Result<Vec<Finding>, Fault> {
     let directory = Directory(directory);
     let cargo = |words: &[&str]| {
         let mut command = Command::new("cargo");
-        command.args(words).args(["--locked", "--package", package]);
+        command.args(words).args(["--locked", "--package", package]).args(arguments);
         command.env(PROFILE_VARIABLE, directory.0.join("%p-%m%c.profraw"));
         command.env(FLAG_VARIABLE, FLAGS);
         command

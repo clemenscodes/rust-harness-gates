@@ -1,5 +1,7 @@
 about
 allow_hyphen_values
+ArgGroup
+Args
 ArgumentConflict
 clap
 command
@@ -7,6 +9,9 @@ conflicts_with
 conflicts_with_all
 default_value
 default_value_t
+flatten
+FromArgMatches
+global
 help
 hide
 InvalidValue

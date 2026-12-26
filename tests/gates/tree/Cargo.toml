@@ -1,7 +1,7 @@
 [workspace]
 members = [
-  "crates/harbor/adapter/store",
-  "crates/harbor/adapter/store_file",
+  "crates/harbor/infrastructure/store",
+  "crates/harbor/infrastructure/store_file",
   "crates/harbor/application",
   "crates/harbor/command_line",
   "crates/harbor/pier",
@@ -12,6 +12,6 @@ members = [
 unsafe_code = "deny"
 
 [workspace.dependencies]
-harbor_adapter_store = { path = "crates/harbor/adapter/store" }
+harbor_infrastructure_store = { path = "crates/harbor/infrastructure/store" }
 harbor_application = { path = "crates/harbor/application" }
 harbor_core_berth = { path = "crates/harbor/core/berth" }

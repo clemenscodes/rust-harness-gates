@@ -1,6 +1,6 @@
 use crate::finding::{Fault, Finding};
 use crate::graph::Crate;
-use crate::source::{Name, Source};
+use crate::source::{Name, Source, Syntax};
 use crate::tree::Tree;
 use include_dir::{Dir, include_dir};
 use rayon::prelude::*;
@@ -221,6 +221,7 @@ fn judge_verbs(item: &Crate, source: &Source) -> Vec<Finding> {
     let functions = functions.filter(|node| {
         !node.text().split("fn ").next().is_some_and(|front| front.contains("async"))
     });
+    let functions = functions.filter(|node| !is_component(node));
     let mut findings = Vec::new();
     for function in functions {
         let (Some(name), Some(body)) = (function.field("name"), function.field("body")) else {
@@ -249,6 +250,11 @@ fn judge_verbs(item: &Crate, source: &Source) -> Vec<Finding> {
         }
     }
     findings
+}
+
+fn is_component(function: &Syntax<'_>) -> bool {
+    let attributes = function.prev_all().take_while(|item| item.kind() == "attribute_item");
+    attributes.into_iter().any(|item| item.text() == "#[component]")
 }
 
 fn is_getter(body: &str) -> bool {

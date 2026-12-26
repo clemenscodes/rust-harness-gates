@@ -25,6 +25,7 @@ atan
 atan2
 AtomicBool
 AtomicI32
+AtomicI64
 AtomicU64
 back
 Barrier
@@ -113,6 +114,7 @@ fd
 fetch_min
 fetch_sub
 ffi
+field
 file_name
 FileExt
 FileTooLarge
@@ -167,9 +169,11 @@ ip
 IpAddr
 Ipv4Addr
 Ipv6Addr
+is
 is_alphabetic
 is_ascii_alphabetic
 is_ascii_digit
+is_broadcast
 is_char_boundary
 is_char_device
 is_control
@@ -190,6 +194,7 @@ is_sign_negative
 is_sorted_by
 is_subset
 is_symlink
+is_unspecified
 isqrt
 JoinHandle
 kill
@@ -234,6 +239,7 @@ now
 nth
 Occupied
 Octal
+octets
 OpenOptionsExt
 OsStrExt
 OsStringExt
@@ -254,6 +260,7 @@ pipe
 PoisonError
 pop_front
 powf
+print
 ptr
 ptr_eq
 push_back
@@ -287,6 +294,7 @@ resume_unwind
 Reverse
 rfind
 rotate_left
+rotate_right
 round
 round_ties_even
 rposition
@@ -300,7 +308,9 @@ Seek
 seek
 SeekFrom
 set_current_dir
+set_mode
 set_modified
+set_nonblocking
 set_permissions
 shrink_to_fit
 signal
@@ -311,6 +321,7 @@ size_hint
 size_of_val
 sleep
 SocketAddr
+SocketAddrV4
 sort_by_key
 sort_unstable
 sort_unstable_by
@@ -324,6 +335,7 @@ stdout
 step_by
 StorageFull
 strong_count
+subsec_nanos
 successors
 swap
 swap_remove
@@ -340,7 +352,9 @@ Termination
 thread
 thread_local
 TimedOut
+to_canonical
 to_digit
+to_ipv6_mapped
 to_ne_bytes
 to_radians
 total_cmp
@@ -350,6 +364,7 @@ try_recv
 TryFromIntError
 TryRecvError
 TypeId
+UdpSocket
 uid
 UnexpectedEof
 uninit
@@ -367,6 +382,7 @@ Unsupported
 unzip
 upgrade
 V4
+V6
 Vacant
 valid_up_to
 values
@@ -378,6 +394,7 @@ Weak
 with_file_name
 WouldBlock
 wrapping_add
+wrapping_add_signed
 wrapping_mul
 wrapping_shl
 wrapping_shr

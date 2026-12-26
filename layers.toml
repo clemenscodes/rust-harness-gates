@@ -10,7 +10,7 @@ type = "ApplicationLayer"
 
 [[layer]]
 name = "infrastructure"
-segment = "adapter"
+segment = "infrastructure"
 type = "InfrastructureLayer"
 
 [[layer]]

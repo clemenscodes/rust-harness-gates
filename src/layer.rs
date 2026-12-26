@@ -47,7 +47,7 @@ pub fn judge(tree: &Tree) -> Result<Vec<Finding>, Fault> {
         let modules = tree.sources_of(item).any(|source| module_rank(&source.path).is_some());
         let own = rank(item).or((item.program && !modules).then_some(LAYERS.len() - 1));
         if own.is_none() && !modules && !declaration {
-            findings.push(Finding::of("layer", &manifest, "no segment core, application, adapter or presentation, no module of a layer under src and no src/main.rs give this crate a layer.".into()));
+            findings.push(Finding::of("layer", &manifest, "no segment core, application, infrastructure or presentation, no module of a layer under src and no src/main.rs give this crate a layer.".into()));
         }
         let expected = own.map(|rank| LAYERS[rank].name.as_str());
         let tags = item.project.iter().flat_map(|project| &project.tags);
@@ -84,8 +84,8 @@ pub fn judge(tree: &Tree) -> Result<Vec<Finding>, Fault> {
                     ),
                 ));
             }
-            if LAYERS[outer].segment == "adapter"
-                && LAYERS[own].segment != "adapter"
+            if LAYERS[outer].segment == "infrastructure"
+                && LAYERS[own].segment != "infrastructure"
                 && !item.program
             {
                 findings.push(Finding::of("adapter", &manifest, format!("reaches the adapter `{}`, and only the `main` that composes a program may name one. Name the port instead, and let the program compose the adapter.", target.name)));

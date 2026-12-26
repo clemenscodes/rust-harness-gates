@@ -1,4 +1,0 @@
-[package]
-name = "harbor_adapter_store_file"
-
-[dependencies]
