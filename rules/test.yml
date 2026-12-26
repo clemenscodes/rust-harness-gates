@@ -36,14 +36,14 @@ rule:
 ---
 id: test-attribute
 language: rust
-message: "the test attribute opens neither the module `tests` at the bottom of the source nor the module `fixture` in front of it."
+message: "the test attribute does not open the `tests` module at the bottom of the source."
 rule: {kind: attribute_item, regex: '^#\s*\[\s*(test\s*\]|cfg(_attr)?\s*\(.*\b(test|fixture)\b)'}
 ---
 id: test-owner
 language: rust
-message: "reaches the `tests` or the `fixture` of the crate root. A fixture or a helper lives in the `tests` of the module whose concept it builds, and another module imports it from there: `use crate::<module>::tests::fixture::<Name>`."
+message: "reaches the `tests` of the crate root. A fixture or a helper lives in the `tests` of the module whose concept it builds, and another module imports it from there: `use crate::<module>::tests::fixture::<Name>`."
 metadata: {tests: true}
 rule:
   any:
-    - {kind: scoped_identifier, regex: '^((crate|(super::)+super)::tests|crate::fixture)$'}
-    - {kind: use_declaration, regex: '^(pub(\([^)]*\))?\s+)?use\s+crate::\{(.*[\s,{])?(tests|fixture)\b'}
+    - {kind: scoped_identifier, regex: '^(crate|(super::)+super)::tests$'}
+    - {kind: use_declaration, regex: '^(pub(\([^)]*\))?\s+)?use\s+crate::\{(.*[\s,{])?tests\b'}

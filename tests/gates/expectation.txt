@@ -103,7 +103,7 @@
 [SIGNATURE] crates/harbor/core/berth/src/lib.rs:22:47: the number `1f64` wears a type. Annotate the variable instead.
 [SIGNATURE] crates/harbor/core/berth/src/lib.rs:23:58: an `as` cast outside the body of a From or a TryFrom. Use From, Into or TryFrom.
 [SIGNATURE] crates/harbor/core/berth/src/lib.rs:81:51: an `as` cast outside the body of a From or a TryFrom. Use From, Into or TryFrom.
-[TEST] crates/harbor/adapter/store_file/src/lib.rs:1:19: the test attribute opens neither the module `tests` at the bottom of the source nor the module `fixture` in front of it.
+[TEST] crates/harbor/adapter/store_file/src/lib.rs:1:19: the test attribute does not open the `tests` module at the bottom of the source.
 [TEST] crates/harbor/command_line/src/main.rs:2:5: a decision inside a main. No test reaches a main, so nothing decides there: a main parses the command line, delegates, reports and sets the status.
 [TEST] crates/harbor/command_line/src/main.rs:3:5: a decision inside a main. No test reaches a main, so nothing decides there: a main parses the command line, delegates, reports and sets the status.
 [TEST] crates/harbor/command_line/src/main.rs:3:31: a decision inside a main. No test reaches a main, so nothing decides there: a main parses the command line, delegates, reports and sets the status.

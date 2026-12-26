@@ -4,18 +4,18 @@ pub struct Dwelling;
 pub struct FixtureDwelling;
 
 #[cfg(any(test, feature = "fixture"))]
-pub mod fixture {
-    use super::Dwelling;
+pub mod tests {
+    #[cfg(test)]
+    use super::*;
 
-    pub fn dwelling_factory() -> Dwelling {
-        std::process::Command::new("dwelling");
-        Dwelling
+    pub mod fixture {
+        use crate::dwelling::Dwelling;
+
+        pub fn dwelling_factory() -> Dwelling {
+            std::process::Command::new("dwelling");
+            Dwelling
+        }
     }
-}
-
-#[cfg(test)]
-mod tests {
-    use crate::fixture;
 
     #[test]
     fn a_dwelling() {}
