@@ -18,13 +18,23 @@ const FLAGS: &str = "-Cinstrument-coverage -Cllvm-args=-runtime-counter-relocati
 struct Artifact {
     reason: String,
     executable: Option<PathBuf>,
-    manifest_path: Option<PathBuf>,
     profile: Option<Profile>,
 }
 
 #[derive(Deserialize)]
 struct Profile {
     test: bool,
+}
+
+#[derive(Deserialize)]
+struct Metadata {
+    packages: Vec<Package>,
+}
+
+#[derive(Deserialize)]
+struct Package {
+    name: String,
+    manifest_path: PathBuf,
 }
 
 #[derive(Deserialize)]
@@ -84,8 +94,11 @@ pub fn judge(package: &str, arguments: &[&str]) -> Result<Vec<Finding>, Fault> {
         "--message-format",
         "json-render-diagnostics",
     ]))?;
-    let (mut executables, manifest) = executables(&build)?;
+    let mut executables = executables(&build)?;
     executables.extend(programs);
+    if executables.is_empty() {
+        return Err(Fault::from("cargo build made no executable of tests."));
+    }
     let setting = fs::read_to_string(END_TO_END_SETTING).unwrap_or_default();
     let run: &[&str] = match test_crates
         .iter()
@@ -102,7 +115,7 @@ pub fn judge(package: &str, arguments: &[&str]) -> Result<Vec<Finding>, Fault> {
     output(run.stdout(Stdio::inherit()))?;
     let root = std::env::current_dir()
         .map_err(|error| Fault::at("the current directory")(&error))?;
-    let sources = manifest.with_file_name("src");
+    let sources = manifest(package)?.with_file_name("src");
     let regions = export(&directory.0, &executables, &sources)?;
     let mut findings = select_gaps(&regions, &sources)?;
     for finding in &mut findings {
@@ -135,20 +148,28 @@ fn split_options<'a>(arguments: &'a [&'a str]) -> Options<'a> {
     options
 }
 
-fn executables(build: &[u8]) -> Result<(Vec<PathBuf>, PathBuf), Fault> {
+fn manifest(package: &str) -> Result<PathBuf, Fault> {
+    let words = ["metadata", "--locked", "--no-deps", "--format-version", "1"];
+    let metadata = output(Command::new("cargo").args(words))?;
+    let metadata: Metadata = serde_json::from_slice(&metadata)
+        .map_err(|error| Fault::at("cargo metadata")(&error))?;
+    let package = metadata.packages.into_iter().find(|item| item.name == package);
+    package
+        .map(|package| package.manifest_path)
+        .ok_or(Fault::from("the workspace has no crate of this name."))
+}
+
+fn executables(build: &[u8]) -> Result<Vec<PathBuf>, Fault> {
     let mut executables = Vec::new();
-    let mut manifest = None;
     for line in build.split(|byte| *byte == b'\n').filter(|line| line.starts_with(b"{")) {
         let artifact = serde_json::from_slice(line)
             .map_err(|error| Fault::at("cargo build")(&error))?;
-        let Artifact { reason, executable, manifest_path, profile } = artifact;
+        let Artifact { reason, executable, profile } = artifact;
         if reason == "compiler-artifact" && profile.is_some_and(|profile| profile.test) {
             executables.extend(executable);
-            manifest = manifest_path.or(manifest);
         }
     }
-    let manifest = manifest.ok_or(Fault::from("cargo build made no executable of tests."))?;
-    Ok((executables, manifest))
+    Ok(executables)
 }
 
 type Span = [usize; 4];
