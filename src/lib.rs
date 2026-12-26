@@ -29,6 +29,9 @@ gates coverage <crate>   run the tests of a crate and judge the regions they rea
 gates coverage <crate> --program <path>
                          judge as well what the tests reach in a program they start,
                          built ahead with the same instrumentation
+gates coverage <crate> --test-crate <crate>
+                         run the tests of another crate as well, such as the crate
+                         whose tests start the program of this one
 gates commit <file>      judge the message of a commit";
 
 pub fn main() -> ExitCode {

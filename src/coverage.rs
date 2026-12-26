@@ -64,7 +64,7 @@ fn output(command: &mut Command) -> Result<Vec<u8>, Fault> {
 }
 
 pub fn judge(package: &str, arguments: &[&str]) -> Result<Vec<Finding>, Fault> {
-    let (programs, arguments) = split_programs(arguments);
+    let Options { programs, test_crates, arguments } = split_options(arguments);
     let target = std::env::var_os("CARGO_TARGET_DIR").unwrap_or_else(|| "target".into());
     let directory = Path::new(&target).join(format!("coverage_profiles/{}", process::id()));
     fs::create_dir_all(&directory).map_err(|error| Fault::at(directory.display())(&error))?;
@@ -87,11 +87,19 @@ pub fn judge(package: &str, arguments: &[&str]) -> Result<Vec<Finding>, Fault> {
     let (mut executables, manifest) = executables(&build)?;
     executables.extend(programs);
     let setting = fs::read_to_string(END_TO_END_SETTING).unwrap_or_default();
-    let run: &[&str] = match is_end_to_end(&setting, package) {
+    let run: &[&str] = match test_crates
+        .iter()
+        .chain([&package])
+        .any(|name| is_end_to_end(&setting, name))
+    {
         true => &["test", "--tests"],
         false => &["nextest", "run", "--profile", "debug", "--no-tests=warn"],
     };
-    output(cargo(run).stdout(Stdio::inherit()))?;
+    let mut run = cargo(run);
+    for test_crate in &test_crates {
+        run.args(["--package", test_crate]);
+    }
+    output(run.stdout(Stdio::inherit()))?;
     let root = std::env::current_dir()
         .map_err(|error| Fault::at("the current directory")(&error))?;
     let sources = manifest.with_file_name("src");
@@ -109,13 +117,22 @@ pub fn judge(package: &str, arguments: &[&str]) -> Result<Vec<Finding>, Fault> {
     Ok(findings)
 }
 
-fn split_programs<'a>(mut arguments: &'a [&'a str]) -> (Vec<PathBuf>, &'a [&'a str]) {
-    let mut programs = Vec::new();
-    while let ["--program", program, rest @ ..] = arguments {
-        programs.push(PathBuf::from(program));
-        arguments = rest;
+struct Options<'a> {
+    programs: Vec<PathBuf>,
+    test_crates: Vec<&'a str>,
+    arguments: &'a [&'a str],
+}
+
+fn split_options<'a>(arguments: &'a [&'a str]) -> Options<'a> {
+    let mut options = Options { programs: Vec::new(), test_crates: Vec::new(), arguments };
+    while let [option @ ("--program" | "--test-crate"), value, rest @ ..] = options.arguments {
+        match *option {
+            "--program" => options.programs.push(PathBuf::from(value)),
+            _ => options.test_crates.push(value),
+        }
+        options.arguments = rest;
     }
-    (programs, arguments)
+    options
 }
 
 fn executables(build: &[u8]) -> Result<(Vec<PathBuf>, PathBuf), Fault> {
