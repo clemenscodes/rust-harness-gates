@@ -58,7 +58,13 @@ fn main() -> std::process::ExitCode {
 }
 ```
 
-`Cargo.lock` pins the commit. `cargo update --package rust_harness_gates` moves it.
+`Cargo.lock` pins the commit. `cargo update --package rust_harness_gates` moves it. The repository is
+private, so `.cargo/config.toml` lets Cargo fetch it through `git` and its ssh agent:
+
+```toml
+[net]
+git-fetch-with-cli = true
+```
 
 ### The vocabulary of a crate
 
