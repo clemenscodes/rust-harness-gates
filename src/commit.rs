@@ -1,5 +1,6 @@
 use crate::finding::{Fault, Finding};
 use crate::names::text_words;
+use crate::setting::Setting;
 use regex::Regex;
 use std::fs;
 use std::path::Path;
@@ -14,6 +15,7 @@ pub fn judge(path: &Path) -> Result<Vec<Finding>, Fault> {
     let message = message.join("\n").trim().to_string();
     let subject = message.lines().next().unwrap_or_default();
     let report = |message: String| Finding::of("commit", "message", message);
+    let setting = Setting::read(Path::new("."))?;
     let mut findings = Vec::new();
     if !Regex::new(SUBJECT).expect("a pattern").is_match(subject) {
         findings.push(report(format!("the subject is not a conventional commit: {subject}")));
@@ -30,7 +32,7 @@ pub fn judge(path: &Path) -> Result<Vec<Finding>, Fault> {
             trailers.trim()
         )));
     }
-    for (_, word) in text_words(&message) {
+    for (_, word) in text_words(&message, &setting.texts) {
         findings.push(report(format!(
             "the message contains a word that is wrong in every technical text: {word}"
         )));

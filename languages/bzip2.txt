@@ -1,0 +1,16 @@
+bzip2
+Data
+DataMagic
+Decompress
+decompress
+Error
+FinishOk
+FlushOk
+MemNeeded
+Param
+RunOk
+Sequence
+Status
+StreamEnd
+total_in
+total_out

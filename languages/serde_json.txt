@@ -6,10 +6,12 @@ as_str
 Category
 classify
 Data
+de
 Eof
 from_slice
 from_str
 from_string
+from_value
 get
 insert
 Io
@@ -18,6 +20,8 @@ Number
 RawValue
 remove
 serde_json
+StreamDeserializer
+StrRead
 Syntax
 to_string
 to_value

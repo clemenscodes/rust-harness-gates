@@ -1,0 +1,8 @@
+Digest
+digest
+finalize
+sha2
+Sha256
+Sha384
+Sha512
+update

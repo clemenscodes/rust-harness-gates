@@ -1,0 +1,12 @@
+as_estr
+as_str
+Authority
+authority
+decode
+eq_lowercase
+fluent_uri
+into_bytes
+is_absolute
+ParseError
+path
+scheme

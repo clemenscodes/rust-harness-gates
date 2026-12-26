@@ -17,6 +17,24 @@ struct Tasks {
 
 #[derive(Default, Deserialize)]
 #[serde(default)]
+struct Project {
+    workspace: ProjectWorkspace,
+}
+
+#[derive(Default, Deserialize)]
+#[serde(default, rename_all = "camelCase")]
+struct ProjectWorkspace {
+    inherited_tasks: InheritedTasks,
+}
+
+#[derive(Default, Deserialize)]
+#[serde(default)]
+struct InheritedTasks {
+    exclude: Vec<String>,
+}
+
+#[derive(Default, Deserialize)]
+#[serde(default)]
 struct Task {
     command: String,
     inputs: Vec<String>,
@@ -33,12 +51,13 @@ pub fn judge(tree: &Tree) -> Result<Vec<Finding>, Fault> {
     let row = Regex::new(r"(?m)^\| `([^`]+)` \| ([a-z]+)").expect("a pattern");
     let document = tree.text(DOCUMENT).unwrap_or_default();
     let rows = row.captures_iter(document).map(|row| format!("{} {}", &row[1], &row[2]));
-    let recorded = expand(tree, rows, "<crate>");
+    let (tasks, excluded) = checks_of_tasks(tree)?;
+    let mut recorded = expand(tree, rows, "<crate>");
+    recorded.retain(|row| row.strip_suffix(" check").is_none_or(|name| !excluded.contains(name)));
     let checks: BTreeSet<&str> = outputs
         .iter()
         .filter_map(|output| output.strip_suffix(" check"))
         .collect();
-    let tasks = built_checks(tree);
     let pairs = [
         ("outputs", DOCUMENT, &recorded, outputs, "an output of the flake"),
         ("pipeline", CRATE_TASKS, &tasks, checks, "a check of the flake"),
@@ -65,18 +84,35 @@ fn expand(tree: &Tree, names: impl Iterator<Item = String>, placeholder: &str) -
     expansion.collect()
 }
 
-fn built_checks(tree: &Tree) -> BTreeSet<String> {
+type Names = BTreeSet<String>;
+
+fn checks_of_tasks(tree: &Tree) -> Result<(Names, Names), Fault> {
     let check = Regex::new(r"checks\.x86_64-linux\.([$a-zA-Z0-9_-]+)").expect("a pattern");
     let select = |text: &str| -> Vec<String> {
         check.captures_iter(text).map(|check| check[1].to_string()).collect()
     };
-    let shared = [CRATE_TASKS, "moon.yml"].map(|path| select(tree.text(path).unwrap_or_default()));
-    let mut checks = expand(tree, shared.into_iter().flatten(), "$project");
+    let shared = tree.text(CRATE_TASKS).unwrap_or("tasks: {}");
+    let Tasks { tasks: shared } = ast_grep_config::from_str(shared)
+        .map_err(|error| Fault::at(CRATE_TASKS)(&error))?;
+    let mut checks: BTreeSet<String> = select(tree.text("moon.yml").unwrap_or_default())
+        .into_iter()
+        .collect();
+    let mut left_out = Names::new();
     for item in &tree.crates {
-        let text = tree.text(&format!("{}/moon.yml", item.directory)).unwrap_or_default();
-        checks.extend(select(text).iter().map(|name| name.replace("$project", &item.name)));
+        let path = format!("{}/moon.yml", item.directory);
+        let text = tree.text(&path).unwrap_or("{}");
+        let project: Project = ast_grep_config::from_str(text)
+            .map_err(|error| Fault::at(&path)(&error))?;
+        let excluded = project.workspace.inherited_tasks.exclude;
+        for (name, task) in &shared {
+            let names = select(&task.command).into_iter();
+            let names = names.map(|check| check.replace("$project", &item.name));
+            if excluded.contains(name) { &mut left_out } else { &mut checks }.extend(names);
+        }
+        let own = select(text).into_iter();
+        checks.extend(own.map(|check| check.replace("$project", &item.name)));
     }
-    checks
+    Ok((checks, left_out))
 }
 
 fn judge_tasks(tree: &Tree) -> Result<Vec<Finding>, Fault> {

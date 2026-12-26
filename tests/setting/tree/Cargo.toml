@@ -1,0 +1,8 @@
+[workspace]
+members = ["crates/counter/core"]
+
+[workspace.dependencies]
+gauge = "1"
+
+[workspace.lints.rust]
+unsafe_code = "forbid"

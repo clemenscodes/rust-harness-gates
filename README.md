@@ -84,6 +84,7 @@ repository or linked from git: a linked crate brings its `vocabulary.toml` with 
 
 ```toml
 nouns = ["posting"]
+texts = ["keep", "keeps", "kept"]
 
 [admissions]
 unsafe-code = ["crates/platform/wrapper"]
@@ -92,8 +93,13 @@ unsafe-code = ["crates/platform/wrapper"]
 wgpu = ["Device", "create_buffer"]
 ```
 
-`nouns` ends the complaint about a noun in `-ing` or `-ed`, `admissions` names the paths a gate does
-not judge, and `languages` adds the names of a foreign crate.
+`nouns` ends the complaint about a noun in `-ing` or `-ed`, `texts` refuses more
+words in every text, `admissions` names the paths a gate does not judge, and `languages` adds the
+names of a foreign crate.
+
+A file under `tests/<suite>` of a crate is admitted where a profile of `.config/nextest.toml` selects
+the suite by `binary(~<suite>)`. A crate that leaves a task of the flake out through
+`workspace.inheritedTasks.exclude` of its `moon.yml` has no check of that task in the flake.
 
 ## Changing a gate
 

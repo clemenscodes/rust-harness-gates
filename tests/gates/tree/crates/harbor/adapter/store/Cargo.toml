@@ -1,0 +1,5 @@
+[package]
+name = "harbor_adapter_store"
+
+[dependencies]
+harbor_core_berth.workspace = true

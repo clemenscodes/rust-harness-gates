@@ -1,0 +1,2 @@
+[profile.stress]
+default-filter = "kind(test) & binary(~stress)"

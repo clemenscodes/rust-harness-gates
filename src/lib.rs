@@ -111,4 +111,9 @@ mod tests {
     fn the_rules_of_errors_report_their_findings() {
         judge_case("errors");
     }
+
+    #[test]
+    fn a_setting_refuses_and_admits_what_its_repository_names() {
+        judge_case("setting");
+    }
 }

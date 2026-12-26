@@ -1,0 +1,8 @@
+DeserializeBadVarint
+DeserializeUnexpectedEnd
+from_bytes
+postcard
+SerializeSeqLengthUnknown
+take_from_bytes
+to_allocvec
+to_extend

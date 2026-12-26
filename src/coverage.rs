@@ -12,6 +12,7 @@ use std::process::{self, Command, Stdio};
 const REGION: usize = 0;
 const PROFILE_VARIABLE: &str = "LLVM_PROFILE_FILE";
 const FLAG_VARIABLE: &str = "CARGO_BUILD_RUSTFLAGS";
+const FLAGS: &str = "-Cinstrument-coverage -Cllvm-args=-runtime-counter-relocation";
 
 #[derive(Deserialize)]
 struct Artifact {
@@ -72,8 +73,8 @@ pub fn judge(package: &str) -> Result<Vec<Finding>, Fault> {
     let cargo = |words: &[&str]| {
         let mut command = Command::new("cargo");
         command.args(words).args(["--locked", "--package", package]);
-        command.env(PROFILE_VARIABLE, directory.0.join("%p-%m.profraw"));
-        command.env(FLAG_VARIABLE, "-Cinstrument-coverage");
+        command.env(PROFILE_VARIABLE, directory.0.join("%p-%m%c.profraw"));
+        command.env(FLAG_VARIABLE, FLAGS);
         command
     };
     let build = output(&mut cargo(&[

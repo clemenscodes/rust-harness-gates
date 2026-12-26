@@ -1,0 +1,10 @@
+digest
+finalize
+Hmac
+hmac
+into_bytes
+InvalidLength
+KeyInit
+Mac
+new_from_slice
+update

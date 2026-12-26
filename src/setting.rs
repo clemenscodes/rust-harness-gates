@@ -10,6 +10,7 @@ pub const PATH: &str = "gates/setting.toml";
 #[serde(default, deny_unknown_fields)]
 pub struct Setting {
     pub nouns: Vec<String>,
+    pub texts: Vec<String>,
     pub languages: BTreeMap<String, Vec<String>>,
     admissions: BTreeMap<String, Vec<String>>,
 }

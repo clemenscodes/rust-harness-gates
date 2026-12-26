@@ -1,4 +1,0 @@
-id: "products_harbor_adapter_store"
-tags: [crate, domain]
-dependsOn:
-  - products_harbor_core_berth

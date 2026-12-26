@@ -1,8 +1,0 @@
-[package]
-name = "products_harbor_core_quay"
-
-[dependencies]
-products_harbor_application.workspace = true
-
-[lints.rust]
-unsafe_code = "allow"

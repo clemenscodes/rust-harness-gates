@@ -1,10 +1,10 @@
 [workspace]
 members = [
-  "crates/products/harbor/adapter/store",
-  "crates/products/harbor/adapter/store_file",
-  "crates/products/harbor/application",
-  "crates/products/harbor/command_line",
-  "crates/products/harbor/pier",
+  "crates/harbor/adapter/store",
+  "crates/harbor/adapter/store_file",
+  "crates/harbor/application",
+  "crates/harbor/command_line",
+  "crates/harbor/pier",
   "gates",
 ]
 
@@ -12,6 +12,6 @@ members = [
 unsafe_code = "deny"
 
 [workspace.dependencies]
-products_harbor_adapter_store = { path = "crates/products/harbor/adapter/store" }
-products_harbor_application = { path = "crates/products/harbor/application" }
-products_harbor_core_berth = { path = "crates/products/harbor/core/berth" }
+harbor_adapter_store = { path = "crates/harbor/adapter/store" }
+harbor_application = { path = "crates/harbor/application" }
+harbor_core_berth = { path = "crates/harbor/core/berth" }

@@ -4,7 +4,7 @@ use crate::tree::Tree;
 use serde::Deserialize;
 use std::sync::LazyLock;
 
-const DECLARATION: &str = "crates/stack/domain_driven_design/core";
+const DECLARATION: &str = "crates/domain_driven_design/core";
 
 #[derive(Deserialize)]
 struct Layers {

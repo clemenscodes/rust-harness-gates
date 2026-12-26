@@ -1,4 +1,5 @@
 use crate::finding::Finding;
+use crate::rules::END_TO_END_SETTING;
 use crate::source::Source;
 use crate::tree::Tree;
 use std::collections::{BTreeMap, BTreeSet};
@@ -56,14 +57,20 @@ pub fn judge(tree: &Tree) -> Vec<Finding> {
             }
         }
     }
+    let suites = tree.text(END_TO_END_SETTING).unwrap_or_default();
     for item in &tree.crates {
         let tests = format!("{}/tests/", item.directory);
         let files = tree
             .files
             .iter()
             .filter_map(|file| Some((file, file.path.strip_prefix(&tests)?)));
-        for (file, _) in files.filter(|(_, path)| !path.starts_with("assets/")) {
-            findings.push(Finding::of("test", &file.path, "a test lives inline in the source it proves, and the directory `tests` contains only `tests/assets`.".into()));
+        let admitted = |path: &str| {
+            path.split_once('/').is_some_and(|(suite, _)| {
+                suite == "assets" || suites.contains(&format!("binary(~{suite})"))
+            })
+        };
+        for (file, _) in files.filter(|(_, path)| !admitted(path)) {
+            findings.push(Finding::of("test", &file.path, "a test lives inline in the source it proves, and the directory `tests` contains only `tests/assets` and the suites a profile of .config/nextest.toml selects by `binary(~<suite>)`.".into()));
         }
     }
     findings

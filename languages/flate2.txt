@@ -1,0 +1,11 @@
+best
+Compression
+DeflateDecoder
+DeflateEncoder
+finish
+flate2
+get_mut
+GzDecoder
+GzEncoder
+try_finish
+write

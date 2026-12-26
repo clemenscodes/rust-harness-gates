@@ -1,0 +1,5 @@
+[package]
+name = "counter_core"
+
+[dependencies]
+gauge.workspace = true

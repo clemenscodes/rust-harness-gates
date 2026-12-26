@@ -1,0 +1,8 @@
+nouns = ["dwelling"]
+texts = ["keep", "kept"]
+
+[admissions]
+unsafe-code = ["crates/counter/core"]
+
+[languages]
+gauge = ["gauge", "open_gauge"]

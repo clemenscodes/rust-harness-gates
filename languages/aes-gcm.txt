@@ -1,0 +1,10 @@
+aead
+AeadInOut
+Aes128Gcm
+Aes256Gcm
+aes_gcm
+decrypt_inout_detached
+encrypt_inout_detached
+Error
+KeyInit
+new

@@ -58,7 +58,7 @@ rule:
 ---
 id: error-erased
 language: rust
-message: "`$SLOT` is the erased error of `stack_domain_driven_design_core::adapter::error`. Every port declares its own concrete error, and the error that wraps it names that type."
+message: "`$SLOT` is the erased error of `domain_driven_design_core::adapter::error`. Every port declares its own concrete error, and the error that wraps it names that type."
 rule:
   matches: error-slot
   pattern: $SLOT
@@ -66,10 +66,10 @@ rule:
     - regex: '\badapter::error::Error\b'
     - all:
         - regex: '(^|[^:\w])error::Error\b'
-        - inside: {kind: source_file, stopBy: end, has: {kind: use_declaration, stopBy: end, regex: 'stack_domain_driven_design_core::adapter::(error;|\{[^}]*\berror\b\s*[,}])'}}
+        - inside: {kind: source_file, stopBy: end, has: {kind: use_declaration, stopBy: end, regex: 'domain_driven_design_core::adapter::(error;|\{[^}]*\berror\b\s*[,}])'}}
     - all:
         - regex: '(^|[^:\w])Error\b'
-        - inside: {kind: source_file, stopBy: end, has: {kind: use_declaration, stopBy: end, regex: 'stack_domain_driven_design_core::(adapter::error::|\{.*adapter::error::)(Error\s*[;,}]|\{\s*Error\s*[,}])'}}
+        - inside: {kind: source_file, stopBy: end, has: {kind: use_declaration, stopBy: end, regex: 'domain_driven_design_core::(adapter::error::|\{.*adapter::error::)(Error\s*[;,}]|\{\s*Error\s*[,}])'}}
     - has: {kind: type_identifier, stopBy: end, all: [{pattern: $ALIAS}, {inside: {kind: source_file, stopBy: end, has: {kind: use_as_clause, stopBy: end, all: [{has: {field: path, regex: 'adapter::error::Error$'}}, {has: {field: alias, pattern: $ALIAS}}]}}}]}
     - {kind: type_identifier, all: [{pattern: $ALIAS}, {inside: {kind: source_file, stopBy: end, has: {kind: use_as_clause, stopBy: end, all: [{has: {field: path, regex: 'adapter::error::Error$'}}, {has: {field: alias, pattern: $ALIAS}}]}}}]}
 ---

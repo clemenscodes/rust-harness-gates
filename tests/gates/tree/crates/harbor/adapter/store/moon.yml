@@ -1,0 +1,4 @@
+id: "harbor_adapter_store"
+tags: [crate, domain]
+dependsOn:
+  - harbor_core_berth

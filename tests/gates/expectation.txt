@@ -1,159 +1,159 @@
-[ADAPTER] crates/products/harbor/application/Cargo.toml: reaches the adapter `products_harbor_adapter_store`, and only the `main` that composes a program may name one. Name the port instead, and let the program compose the adapter.
+[ADAPTER] crates/harbor/application/Cargo.toml: reaches the adapter `harbor_adapter_store`, and only the `main` that composes a program may name one. Name the port instead, and let the program compose the adapter.
 [COMMENT] .claude/hooks/ship.sh:2:1: a comment, and code must not contain comments.
-[COMMENT] crates/products/harbor/core/berth/src/lib.rs:13:1: a comment, and code must not contain comments. State it in a name or in the book of the crate.
-[COMMENT] crates/products/harbor/core/berth/src/lib.rs:14:1: a comment, and code must not contain comments. State it in a name or in the book of the crate.
+[COMMENT] crates/harbor/core/berth/src/lib.rs:13:1: a comment, and code must not contain comments. State it in a name or in the book of the crate.
+[COMMENT] crates/harbor/core/berth/src/lib.rs:14:1: a comment, and code must not contain comments. State it in a name or in the book of the crate.
 [COMMENT] nix/default.nix:2:3: a comment, and code must not contain comments.
 [COMMENT] nix/ship.py:1:1: a comment, and code must not contain comments.
-[CRATE-NAME] crates/products/harbor/core/berth/Cargo.toml: the crate is named `products_harbor_core_quay`, and its path names it `products_harbor_core_berth`.
-[DEPENDENCIES] Cargo.toml: `crates/products/harbor/core/berth` is a crate that is no member.
-[DEPENDENCIES] Cargo.toml: `crates/products/harbor/pier` is a member without a crate.
-[DEPENDENCIES] crates/products/harbor/adapter/store_file/moon.yml: the dependsOn names `products_harbor_core_berth`, which the Cargo.toml never names.
-[DEPENDENCIES] crates/products/harbor/command_line/moon.yml: the crate has no moon.yml, so moon knows nothing of it.
-[DEPENDENCIES] crates/products/harbor/core/berth/moon.yml: the dependsOn leaves out the production dependency `products_harbor_application` of the Cargo.toml, so neither the cache nor the constraints of moon see it.
-[INTERFACE] crates/products/harbor/application/src/lib.rs:1:1: passes on what `products_harbor_core_berth` contains, and this file declares no child module of that name. A crate publishes types of its own, and an application translates the values of its core into them instead of handing them on.
-[INTERFACE] crates/products/harbor/core/berth/src/lib.rs:5:1: a `pub use` that reaches past the own child of this module.
-[INTERFACE] crates/products/harbor/core/berth/src/lib.rs:6:1: passes on what `std` contains, and this file declares no child module of that name. A crate publishes types of its own, and an application translates the values of its core into them instead of handing them on.
-[INTERFACE] crates/products/harbor/core/berth/src/lib.rs:7:1: passes on what `products_harbor_application` contains, and this file declares no child module of that name. A crate publishes types of its own, and an application translates the values of its core into them instead of handing them on.
-[INTERFACE] crates/products/harbor/core/berth/src/lib.rs:8:5: a glob import, which flattens the module of somebody else into this one.
-[INTERFACE] crates/products/harbor/core/berth/src/lib.rs:9:5: a glob import, which flattens the module of somebody else into this one.
-[INTERFACE] crates/products/harbor/core/berth/src/quay/mod.rs:2:1: publishes `Plank`, which crates/products/harbor/core/berth/src/quay/plank/mod.rs already published. Nothing publishes twice.
-[INTERFACE] crates/products/harbor/core/berth/src/quay/mod.rs:3:1: publishes `Plank`, which crates/products/harbor/core/berth/src/quay/plank/mod.rs already published. Nothing publishes twice.
-[INTERFACE] crates/products/harbor/core/berth/src/quay/mod.rs:4:1: a `pub use` that reaches past the own child of this module.
-[INTERFACE] crates/products/harbor/core/berth/src/quay/mod.rs:5:1: a `pub use` that reaches past the own child of this module.
-[LANGUAGE] crates/products/harbor/adapter/store/src/lib.rs:1:37: `Layer` is not made of words of this crate's vocabulary.
-[LANGUAGE] crates/products/harbor/adapter/store/src/lib.rs:1:45: `InfrastructureLayer` is not made of words of this crate's vocabulary.
-[LANGUAGE] crates/products/harbor/adapter/store_file/src/lib.rs:1:45: `Layer` is not made of words of this crate's vocabulary.
-[LANGUAGE] crates/products/harbor/adapter/store_file/src/lib.rs:1:53: `DomainLayer` is not made of words of this crate's vocabulary.
-[LANGUAGE] crates/products/harbor/application/src/lib.rs:1:9: `products_harbor_core_berth` is not made of words of this crate's vocabulary.
-[LANGUAGE] crates/products/harbor/command_line/src/main.rs:6:5: `moor` is not made of words of this crate's vocabulary.
-[LANGUAGE] crates/products/harbor/core/berth/src/lib.rs:7:9: `products_harbor_application` is not made of words of this crate's vocabulary.
-[LANGUAGE] crates/products/harbor/core/berth/src/lib.rs:19:12: `new` is not made of words of this crate's vocabulary.
-[LANGUAGE] crates/products/harbor/core/berth/src/lib.rs:20:18: `with_depth` is not made of words of this crate's vocabulary.
-[LANGUAGE] crates/products/harbor/core/berth/src/lib.rs:21:18: `moor` is not made of words of this crate's vocabulary.
-[LANGUAGE] crates/products/harbor/core/berth/src/lib.rs:21:72: `todo` is not made of words of this crate's vocabulary.
-[LANGUAGE] crates/products/harbor/core/berth/src/lib.rs:22:12: `get_depth` is not made of words of this crate's vocabulary.
-[LANGUAGE] crates/products/harbor/core/berth/src/lib.rs:24:8: `take_ship` is not made of words of this crate's vocabulary.
-[LANGUAGE] crates/products/harbor/core/berth/src/lib.rs:24:18: `T` is not made of words of this crate's vocabulary.
-[LANGUAGE] crates/products/harbor/core/berth/src/lib.rs:24:53: `T` is not made of words of this crate's vocabulary.
-[LANGUAGE] crates/products/harbor/core/berth/src/lib.rs:25:8: `print_ship` is not made of words of this crate's vocabulary.
-[LANGUAGE] crates/products/harbor/core/berth/src/lib.rs:26:8: `last` is not made of words of this crate's vocabulary.
-[LANGUAGE] crates/products/harbor/core/berth/src/lib.rs:27:8: `done` is not made of words of this crate's vocabulary.
-[LANGUAGE] crates/products/harbor/core/berth/src/lib.rs:30:13: `first` is not made of words of this crate's vocabulary.
-[LANGUAGE] crates/products/harbor/core/berth/src/lib.rs:60:7: `TWO` is not made of words of this crate's vocabulary.
-[LANGUAGE] crates/products/harbor/core/berth/src/lib.rs:61:7: `HARBOUR` is not made of words of this crate's vocabulary.
-[LANGUAGE] crates/products/harbor/core/berth/src/lib.rs:64:5: `util` is not made of words of this crate's vocabulary.
-[LANGUAGE] crates/products/harbor/core/berth/src/lib.rs:65:5: `load` is not made of words of this crate's vocabulary.
-[LANGUAGE] crates/products/harbor/core/berth/src/lib.rs:66:5: `rope_first` is not made of words of this crate's vocabulary.
-[LANGUAGE] crates/products/harbor/core/berth/src/lib.rs:67:5: `rope_last` is not made of words of this crate's vocabulary.
-[LANGUAGE] crates/products/harbor/core/berth/src/lib.rs:69:4: `moor_all` is not made of words of this crate's vocabulary.
-[LANGUAGE] crates/products/harbor/core/berth/src/lib.rs:69:31: `helper` is not made of words of this crate's vocabulary.
-[LANGUAGE] crates/products/harbor/core/berth/src/lib.rs:71:9: `the_run_of_ship` is not made of words of this crate's vocabulary.
-[LANGUAGE] crates/products/harbor/core/berth/src/lib.rs:72:9: `number_ship` is not made of words of this crate's vocabulary.
-[LANGUAGE] crates/products/harbor/core/berth/src/lib.rs:73:14: `finished` is not made of words of this crate's vocabulary.
-[LANGUAGE] crates/products/harbor/core/berth/src/lib.rs:75:9: `ship_aimed` is not made of words of this crate's vocabulary.
-[LANGUAGE] crates/products/harbor/core/berth/src/lib.rs:76:9: `berth_ing` is not made of words of this crate's vocabulary.
-[LANGUAGE] crates/products/harbor/core/berth/src/lib.rs:76:22: `asked` is not made of words of this crate's vocabulary.
-[LANGUAGE] crates/products/harbor/core/berth/src/lib.rs:76:34: `asked` is not made of words of this crate's vocabulary.
-[LANGUAGE] crates/products/harbor/core/berth/src/lib.rs:77:10: `nine` is not made of words of this crate's vocabulary.
-[LANGUAGE] crates/products/harbor/core/berth/src/lib.rs:77:16: `setting` is not made of words of this crate's vocabulary.
-[LANGUAGE] crates/products/harbor/core/berth/src/lib.rs:89:36: `Command` is not made of words of this crate's vocabulary.
-[LANGUAGE] crates/products/harbor/core/berth/src/lib.rs:90:13: `listener` is not made of words of this crate's vocabulary.
-[LANGUAGE] crates/products/harbor/core/berth/src/lib.rs:94:8: `factory_unknown` is not made of words of this crate's vocabulary.
-[LANGUAGE] crates/products/harbor/core/berth/src/mooring/mod.rs:1:20: `Layer` is not made of words of this crate's vocabulary.
-[LANGUAGE] crates/products/harbor/core/berth/src/mooring/mod.rs:1:28: `stack_domain_driven_design_core` is not made of words of this crate's vocabulary.
-[LANGUAGE] crates/products/harbor/core/berth/src/mooring/mod.rs:1:61: `ApplicationLayer` is not made of words of this crate's vocabulary.
-[LANGUAGE] crates/products/harbor/core/berth/src/quay/mod.rs:1:5: `plank` is not made of words of this crate's vocabulary.
-[LANGUAGE] crates/products/harbor/core/berth/src/quay/mod.rs:2:9: `plank` is not made of words of this crate's vocabulary.
-[LANGUAGE] crates/products/harbor/core/berth/src/quay/mod.rs:2:16: `Plank` is not made of words of this crate's vocabulary.
-[LANGUAGE] crates/products/harbor/core/berth/src/quay/mod.rs:3:9: `plank` is not made of words of this crate's vocabulary.
-[LANGUAGE] crates/products/harbor/core/berth/src/quay/mod.rs:3:17: `Plank` is not made of words of this crate's vocabulary.
-[LANGUAGE] crates/products/harbor/core/berth/src/quay/mod.rs:3:26: `Board` is not made of words of this crate's vocabulary.
-[LANGUAGE] crates/products/harbor/core/berth/src/quay/mod.rs:4:24: `Boat` is not made of words of this crate's vocabulary.
-[LANGUAGE] crates/products/harbor/core/berth/src/quay/mod.rs:5:16: `plank` is not made of words of this crate's vocabulary.
-[LANGUAGE] crates/products/harbor/core/berth/src/quay/mod.rs:5:23: `rail` is not made of words of this crate's vocabulary.
-[LANGUAGE] crates/products/harbor/core/berth/src/quay/mod.rs:5:29: `Rail` is not made of words of this crate's vocabulary.
-[LANGUAGE] crates/products/harbor/core/berth/src/quay/plank/mod.rs:1:9: `nail` is not made of words of this crate's vocabulary.
-[LANGUAGE] crates/products/harbor/core/berth/src/quay/plank/mod.rs:1:15: `Plank` is not made of words of this crate's vocabulary.
-[LANGUAGE] crates/products/harbor/core/berth/src/quay/plank/mod.rs:1:26: `nail` is not made of words of this crate's vocabulary.
-[LANGUAGE] crates/products/harbor/core/berth/vocabulary.toml: the term `Ship` has no definition.
-[LAYER] crates/products/harbor/adapter/store/moon.yml: the tags name the layers ["domain"], and the path of the crate gives it infrastructure. moon enforces the layers through these tags.
-[LAYER] crates/products/harbor/adapter/store_file/src/lib.rs:1:53: `DomainLayer` is no layer of this path, whose layer is InfrastructureLayer.
-[LAYER] crates/products/harbor/application/Cargo.toml: depends on `products_harbor_adapter_store`, the infrastructure, and the application never names an outer layer.
-[LAYER] crates/products/harbor/core/berth/Cargo.toml: depends on `products_harbor_application`, the application, and the domain never names an outer layer.
-[LAYER] crates/products/harbor/core/berth/src/mooring/mod.rs:1:28: `ApplicationLayer` is no layer of this path, whose layer is DomainLayer.
-[PARTICIPLE] crates/products/harbor/core/berth/vocabulary.toml:1:1: `Given` has a participle as its head, its last word. A term names a thing.
-[PARTICIPLE] crates/products/harbor/core/berth/vocabulary.toml:1:1: `Moored` has a participle as its head, its last word. A term names a thing. If the head really is a noun, the owner adds it to `nouns` in gates/setting.toml.
-[PARTICIPLE] crates/products/harbor/core/berth/vocabulary.toml:1:1: `Mooring` has a participle as its head, its last word. A term names a thing. If the head really is a noun, the owner adds it to `nouns` in gates/setting.toml.
+[CRATE-NAME] crates/harbor/core/berth/Cargo.toml: the crate is named `harbor_core_quay`, and its path names it `harbor_core_berth`.
+[DEPENDENCIES] Cargo.toml: `crates/harbor/core/berth` is a crate that is no member.
+[DEPENDENCIES] Cargo.toml: `crates/harbor/pier` is a member without a crate.
+[DEPENDENCIES] crates/harbor/adapter/store_file/moon.yml: the dependsOn names `harbor_core_berth`, which the Cargo.toml never names.
+[DEPENDENCIES] crates/harbor/command_line/moon.yml: the crate has no moon.yml, so moon knows nothing of it.
+[DEPENDENCIES] crates/harbor/core/berth/moon.yml: the dependsOn leaves out the production dependency `harbor_application` of the Cargo.toml, so neither the cache nor the constraints of moon see it.
+[INTERFACE] crates/harbor/application/src/lib.rs:1:1: passes on what `harbor_core_berth` contains, and this file declares no child module of that name. A crate publishes types of its own, and an application translates the values of its core into them instead of handing them on.
+[INTERFACE] crates/harbor/core/berth/src/lib.rs:5:1: a `pub use` that reaches past the own child of this module.
+[INTERFACE] crates/harbor/core/berth/src/lib.rs:6:1: passes on what `std` contains, and this file declares no child module of that name. A crate publishes types of its own, and an application translates the values of its core into them instead of handing them on.
+[INTERFACE] crates/harbor/core/berth/src/lib.rs:7:1: passes on what `harbor_application` contains, and this file declares no child module of that name. A crate publishes types of its own, and an application translates the values of its core into them instead of handing them on.
+[INTERFACE] crates/harbor/core/berth/src/lib.rs:8:5: a glob import, which flattens the module of somebody else into this one.
+[INTERFACE] crates/harbor/core/berth/src/lib.rs:9:5: a glob import, which flattens the module of somebody else into this one.
+[INTERFACE] crates/harbor/core/berth/src/quay/mod.rs:2:1: publishes `Plank`, which crates/harbor/core/berth/src/quay/plank/mod.rs already published. Nothing publishes twice.
+[INTERFACE] crates/harbor/core/berth/src/quay/mod.rs:3:1: publishes `Plank`, which crates/harbor/core/berth/src/quay/plank/mod.rs already published. Nothing publishes twice.
+[INTERFACE] crates/harbor/core/berth/src/quay/mod.rs:4:1: a `pub use` that reaches past the own child of this module.
+[INTERFACE] crates/harbor/core/berth/src/quay/mod.rs:5:1: a `pub use` that reaches past the own child of this module.
+[LANGUAGE] crates/harbor/adapter/store/src/lib.rs:1:37: `Layer` is not made of words of this crate's vocabulary.
+[LANGUAGE] crates/harbor/adapter/store/src/lib.rs:1:45: `InfrastructureLayer` is not made of words of this crate's vocabulary.
+[LANGUAGE] crates/harbor/adapter/store_file/src/lib.rs:1:45: `Layer` is not made of words of this crate's vocabulary.
+[LANGUAGE] crates/harbor/adapter/store_file/src/lib.rs:1:53: `DomainLayer` is not made of words of this crate's vocabulary.
+[LANGUAGE] crates/harbor/application/src/lib.rs:1:9: `harbor_core_berth` is not made of words of this crate's vocabulary.
+[LANGUAGE] crates/harbor/command_line/src/main.rs:6:5: `moor` is not made of words of this crate's vocabulary.
+[LANGUAGE] crates/harbor/core/berth/src/lib.rs:7:9: `harbor_application` is not made of words of this crate's vocabulary.
+[LANGUAGE] crates/harbor/core/berth/src/lib.rs:19:12: `new` is not made of words of this crate's vocabulary.
+[LANGUAGE] crates/harbor/core/berth/src/lib.rs:20:18: `with_depth` is not made of words of this crate's vocabulary.
+[LANGUAGE] crates/harbor/core/berth/src/lib.rs:21:18: `moor` is not made of words of this crate's vocabulary.
+[LANGUAGE] crates/harbor/core/berth/src/lib.rs:21:72: `todo` is not made of words of this crate's vocabulary.
+[LANGUAGE] crates/harbor/core/berth/src/lib.rs:22:12: `get_depth` is not made of words of this crate's vocabulary.
+[LANGUAGE] crates/harbor/core/berth/src/lib.rs:24:8: `take_ship` is not made of words of this crate's vocabulary.
+[LANGUAGE] crates/harbor/core/berth/src/lib.rs:24:18: `T` is not made of words of this crate's vocabulary.
+[LANGUAGE] crates/harbor/core/berth/src/lib.rs:24:53: `T` is not made of words of this crate's vocabulary.
+[LANGUAGE] crates/harbor/core/berth/src/lib.rs:25:8: `print_ship` is not made of words of this crate's vocabulary.
+[LANGUAGE] crates/harbor/core/berth/src/lib.rs:26:8: `last` is not made of words of this crate's vocabulary.
+[LANGUAGE] crates/harbor/core/berth/src/lib.rs:27:8: `done` is not made of words of this crate's vocabulary.
+[LANGUAGE] crates/harbor/core/berth/src/lib.rs:30:13: `first` is not made of words of this crate's vocabulary.
+[LANGUAGE] crates/harbor/core/berth/src/lib.rs:60:7: `TWO` is not made of words of this crate's vocabulary.
+[LANGUAGE] crates/harbor/core/berth/src/lib.rs:61:7: `HARBOUR` is not made of words of this crate's vocabulary.
+[LANGUAGE] crates/harbor/core/berth/src/lib.rs:64:5: `util` is not made of words of this crate's vocabulary.
+[LANGUAGE] crates/harbor/core/berth/src/lib.rs:65:5: `load` is not made of words of this crate's vocabulary.
+[LANGUAGE] crates/harbor/core/berth/src/lib.rs:66:5: `rope_first` is not made of words of this crate's vocabulary.
+[LANGUAGE] crates/harbor/core/berth/src/lib.rs:67:5: `rope_last` is not made of words of this crate's vocabulary.
+[LANGUAGE] crates/harbor/core/berth/src/lib.rs:69:4: `moor_all` is not made of words of this crate's vocabulary.
+[LANGUAGE] crates/harbor/core/berth/src/lib.rs:69:31: `helper` is not made of words of this crate's vocabulary.
+[LANGUAGE] crates/harbor/core/berth/src/lib.rs:71:9: `the_run_of_ship` is not made of words of this crate's vocabulary.
+[LANGUAGE] crates/harbor/core/berth/src/lib.rs:72:9: `number_ship` is not made of words of this crate's vocabulary.
+[LANGUAGE] crates/harbor/core/berth/src/lib.rs:73:14: `finished` is not made of words of this crate's vocabulary.
+[LANGUAGE] crates/harbor/core/berth/src/lib.rs:75:9: `ship_aimed` is not made of words of this crate's vocabulary.
+[LANGUAGE] crates/harbor/core/berth/src/lib.rs:76:9: `berth_ing` is not made of words of this crate's vocabulary.
+[LANGUAGE] crates/harbor/core/berth/src/lib.rs:76:22: `asked` is not made of words of this crate's vocabulary.
+[LANGUAGE] crates/harbor/core/berth/src/lib.rs:76:34: `asked` is not made of words of this crate's vocabulary.
+[LANGUAGE] crates/harbor/core/berth/src/lib.rs:77:10: `nine` is not made of words of this crate's vocabulary.
+[LANGUAGE] crates/harbor/core/berth/src/lib.rs:77:16: `setting` is not made of words of this crate's vocabulary.
+[LANGUAGE] crates/harbor/core/berth/src/lib.rs:89:36: `Command` is not made of words of this crate's vocabulary.
+[LANGUAGE] crates/harbor/core/berth/src/lib.rs:90:13: `listener` is not made of words of this crate's vocabulary.
+[LANGUAGE] crates/harbor/core/berth/src/lib.rs:94:8: `factory_unknown` is not made of words of this crate's vocabulary.
+[LANGUAGE] crates/harbor/core/berth/src/mooring/mod.rs:1:20: `Layer` is not made of words of this crate's vocabulary.
+[LANGUAGE] crates/harbor/core/berth/src/mooring/mod.rs:1:28: `domain_driven_design_core` is not made of words of this crate's vocabulary.
+[LANGUAGE] crates/harbor/core/berth/src/mooring/mod.rs:1:55: `ApplicationLayer` is not made of words of this crate's vocabulary.
+[LANGUAGE] crates/harbor/core/berth/src/quay/mod.rs:1:5: `plank` is not made of words of this crate's vocabulary.
+[LANGUAGE] crates/harbor/core/berth/src/quay/mod.rs:2:9: `plank` is not made of words of this crate's vocabulary.
+[LANGUAGE] crates/harbor/core/berth/src/quay/mod.rs:2:16: `Plank` is not made of words of this crate's vocabulary.
+[LANGUAGE] crates/harbor/core/berth/src/quay/mod.rs:3:9: `plank` is not made of words of this crate's vocabulary.
+[LANGUAGE] crates/harbor/core/berth/src/quay/mod.rs:3:17: `Plank` is not made of words of this crate's vocabulary.
+[LANGUAGE] crates/harbor/core/berth/src/quay/mod.rs:3:26: `Board` is not made of words of this crate's vocabulary.
+[LANGUAGE] crates/harbor/core/berth/src/quay/mod.rs:4:24: `Boat` is not made of words of this crate's vocabulary.
+[LANGUAGE] crates/harbor/core/berth/src/quay/mod.rs:5:16: `plank` is not made of words of this crate's vocabulary.
+[LANGUAGE] crates/harbor/core/berth/src/quay/mod.rs:5:23: `rail` is not made of words of this crate's vocabulary.
+[LANGUAGE] crates/harbor/core/berth/src/quay/mod.rs:5:29: `Rail` is not made of words of this crate's vocabulary.
+[LANGUAGE] crates/harbor/core/berth/src/quay/plank/mod.rs:1:9: `nail` is not made of words of this crate's vocabulary.
+[LANGUAGE] crates/harbor/core/berth/src/quay/plank/mod.rs:1:15: `Plank` is not made of words of this crate's vocabulary.
+[LANGUAGE] crates/harbor/core/berth/src/quay/plank/mod.rs:1:26: `nail` is not made of words of this crate's vocabulary.
+[LANGUAGE] crates/harbor/core/berth/vocabulary.toml: the term `Ship` has no definition.
+[LAYER] crates/harbor/adapter/store/moon.yml: the tags name the layers ["domain"], and the path of the crate gives it infrastructure. moon enforces the layers through these tags.
+[LAYER] crates/harbor/adapter/store_file/src/lib.rs:1:53: `DomainLayer` is no layer of this path, whose layer is InfrastructureLayer.
+[LAYER] crates/harbor/application/Cargo.toml: depends on `harbor_adapter_store`, the infrastructure, and the application never names an outer layer.
+[LAYER] crates/harbor/core/berth/Cargo.toml: depends on `harbor_application`, the application, and the domain never names an outer layer.
+[LAYER] crates/harbor/core/berth/src/mooring/mod.rs:1:28: `ApplicationLayer` is no layer of this path, whose layer is DomainLayer.
+[PARTICIPLE] crates/harbor/core/berth/vocabulary.toml:1:1: `Given` has a participle as its head, its last word. A term names a thing.
+[PARTICIPLE] crates/harbor/core/berth/vocabulary.toml:1:1: `Moored` has a participle as its head, its last word. A term names a thing. If the head really is a noun, the owner adds it to `nouns` in gates/setting.toml.
+[PARTICIPLE] crates/harbor/core/berth/vocabulary.toml:1:1: `Mooring` has a participle as its head, its last word. A term names a thing. If the head really is a noun, the owner adds it to `nouns` in gates/setting.toml.
 [PIPELINE] moon.yml: the gates read `.claude` and the task `nix/build/gates` does not list it, so moon answers from a cache that never saw the change.
 [PIPELINE] moon.yml: the gates read `README.md` and the task `nix/build/gates` does not list it, so moon answers from a cache that never saw the change.
 [PIPELINE] moon.yml: the gates read `nix` and the task `nix/build/gates` does not list it, so moon answers from a cache that never saw the change.
 [PIPELINE] moon.yml: the task `nix/build/gates` is not in `ci`, so `ci` never reaches it.
-[SIBLING] crates/products/harbor/adapter: `store`, `store_file` share the word `store` and miss the parent it names; make them `store/...`.
-[SIBLING] crates/products/harbor/core/berth/src/lib.rs:1: `rope_first`, `rope_last` share the word `rope` and miss the parent it names; make them `rope/...`.
-[SIGNATURE] crates/products/harbor/core/berth/src/lib.rs:16:5: `fn berth` returns a Result and does not state so. Name it try_ and the caller reads the failure before the body.
-[SIGNATURE] crates/products/harbor/core/berth/src/lib.rs:17:5: `fn ships` is named for many things and returns one number. A count is named count, and the plural is the getter of the things.
-[SIGNATURE] crates/products/harbor/core/berth/src/lib.rs:17:36: the number `1_000` is broken up by underscores. A number is one number.
-[SIGNATURE] crates/products/harbor/core/berth/src/lib.rs:18:42: the number `0xff` is hexadecimal in lower case. Hexadecimal this repository forms is in upper case.
-[SIGNATURE] crates/products/harbor/core/berth/src/lib.rs:18:49: the number `0xFFusize` wears a type. Annotate the variable instead.
-[SIGNATURE] crates/products/harbor/core/berth/src/lib.rs:18:61: an `as` cast outside the body of a From or a TryFrom. Use From, Into or TryFrom.
-[SIGNATURE] crates/products/harbor/core/berth/src/lib.rs:18:61: the number `1u32` wears a type. Annotate the variable instead.
-[SIGNATURE] crates/products/harbor/core/berth/src/lib.rs:21:5: `fn moor` returns a Result and does not state so. Name it try_ and the caller reads the failure before the body.
-[SIGNATURE] crates/products/harbor/core/berth/src/lib.rs:22:38: the number `1.0f32` wears a type. Annotate the variable instead.
-[SIGNATURE] crates/products/harbor/core/berth/src/lib.rs:22:47: an `as` cast outside the body of a From or a TryFrom. Use From, Into or TryFrom.
-[SIGNATURE] crates/products/harbor/core/berth/src/lib.rs:22:47: the number `1f64` wears a type. Annotate the variable instead.
-[SIGNATURE] crates/products/harbor/core/berth/src/lib.rs:23:58: an `as` cast outside the body of a From or a TryFrom. Use From, Into or TryFrom.
-[SIGNATURE] crates/products/harbor/core/berth/src/lib.rs:81:51: an `as` cast outside the body of a From or a TryFrom. Use From, Into or TryFrom.
-[TEST] crates/products/harbor/adapter/store_file/src/lib.rs:1:19: the test attribute does not open the `tests` module at the bottom of the source.
-[TEST] crates/products/harbor/command_line/src/main.rs:2:5: a decision inside a main. No test reaches a main, so nothing decides there: a main parses the command line, delegates, reports and sets the status.
-[TEST] crates/products/harbor/command_line/src/main.rs:3:5: a decision inside a main. No test reaches a main, so nothing decides there: a main parses the command line, delegates, reports and sets the status.
-[TEST] crates/products/harbor/command_line/src/main.rs:3:31: a decision inside a main. No test reaches a main, so nothing decides there: a main parses the command line, delegates, reports and sets the status.
-[TEST] crates/products/harbor/command_line/src/main.rs:4:5: a decision inside a main. No test reaches a main, so nothing decides there: a main parses the command line, delegates, reports and sets the status.
-[TEST] crates/products/harbor/command_line/src/main.rs:5:25: a decision inside a main. No test reaches a main, so nothing decides there: a main parses the command line, delegates, reports and sets the status.
-[TEST] crates/products/harbor/command_line/src/main.rs:6:5: a decision inside a main. No test reaches a main, so nothing decides there: a main parses the command line, delegates, reports and sets the status.
-[TEST] crates/products/harbor/command_line/src/main.rs:7:5: a decision inside a main. No test reaches a main, so nothing decides there: a main parses the command line, delegates, reports and sets the status.
-[TEST] crates/products/harbor/command_line/src/main.rs:8:5: a decision inside a main. No test reaches a main, so nothing decides there: a main parses the command line, delegates, reports and sets the status.
-[TEST] crates/products/harbor/command_line/src/main.rs:9:5: a decision inside a main. No test reaches a main, so nothing decides there: a main parses the command line, delegates, reports and sets the status.
-[TEST] crates/products/harbor/core/berth/src/lib.rs:89:22: a unit test starts no program. Its crate is not excluded by `package(=<crate>)` in the default filter of .config/nextest.toml.
-[TEST] crates/products/harbor/core/berth/src/lib.rs:90:24: a unit test touches no infrastructure, and this source names a library behind it.
-[TEST] crates/products/harbor/core/berth/tests/ship.rs: a test lives inline in the source it proves, and the directory `tests` contains only `tests/assets`.
-[UBIQUITOUS-LANGUAGE] crates/products/harbor/adapter/store/docs/UBIQUITOUS_LANGUAGE.md: is not the book the program prints from the vocabulary.toml of its crate. `cargo run --package gates -- book` prints it.
-[UBIQUITOUS-LANGUAGE] crates/products/harbor/adapter/store_file/docs/UBIQUITOUS_LANGUAGE.md: is not the book the program prints from the vocabulary.toml of its crate. `cargo run --package gates -- book` prints it.
-[UBIQUITOUS-LANGUAGE] crates/products/harbor/application/docs/UBIQUITOUS_LANGUAGE.md: is not the book the program prints from the vocabulary.toml of its crate. `cargo run --package gates -- book` prints it.
-[UBIQUITOUS-LANGUAGE] crates/products/harbor/command_line/docs/UBIQUITOUS_LANGUAGE.md: is not the book the program prints from the vocabulary.toml of its crate. `cargo run --package gates -- book` prints it.
-[UBIQUITOUS-LANGUAGE] crates/products/harbor/core/berth/docs/UBIQUITOUS_LANGUAGE.md: is not the book the program prints from the vocabulary.toml of its crate. `cargo run --package gates -- book` prints it.
+[SIBLING] crates/harbor/adapter: `store`, `store_file` share the word `store` and miss the parent it names; make them `store/...`.
+[SIBLING] crates/harbor/core/berth/src/lib.rs:1: `rope_first`, `rope_last` share the word `rope` and miss the parent it names; make them `rope/...`.
+[SIGNATURE] crates/harbor/core/berth/src/lib.rs:16:5: `fn berth` returns a Result and does not state so. Name it try_ and the caller reads the failure before the body.
+[SIGNATURE] crates/harbor/core/berth/src/lib.rs:17:5: `fn ships` is named for many things and returns one number. A count is named count, and the plural is the getter of the things.
+[SIGNATURE] crates/harbor/core/berth/src/lib.rs:17:36: the number `1_000` is broken up by underscores. A number is one number.
+[SIGNATURE] crates/harbor/core/berth/src/lib.rs:18:42: the number `0xff` is hexadecimal in lower case. Hexadecimal this repository forms is in upper case.
+[SIGNATURE] crates/harbor/core/berth/src/lib.rs:18:49: the number `0xFFusize` wears a type. Annotate the variable instead.
+[SIGNATURE] crates/harbor/core/berth/src/lib.rs:18:61: an `as` cast outside the body of a From or a TryFrom. Use From, Into or TryFrom.
+[SIGNATURE] crates/harbor/core/berth/src/lib.rs:18:61: the number `1u32` wears a type. Annotate the variable instead.
+[SIGNATURE] crates/harbor/core/berth/src/lib.rs:21:5: `fn moor` returns a Result and does not state so. Name it try_ and the caller reads the failure before the body.
+[SIGNATURE] crates/harbor/core/berth/src/lib.rs:22:38: the number `1.0f32` wears a type. Annotate the variable instead.
+[SIGNATURE] crates/harbor/core/berth/src/lib.rs:22:47: an `as` cast outside the body of a From or a TryFrom. Use From, Into or TryFrom.
+[SIGNATURE] crates/harbor/core/berth/src/lib.rs:22:47: the number `1f64` wears a type. Annotate the variable instead.
+[SIGNATURE] crates/harbor/core/berth/src/lib.rs:23:58: an `as` cast outside the body of a From or a TryFrom. Use From, Into or TryFrom.
+[SIGNATURE] crates/harbor/core/berth/src/lib.rs:81:51: an `as` cast outside the body of a From or a TryFrom. Use From, Into or TryFrom.
+[TEST] crates/harbor/adapter/store_file/src/lib.rs:1:19: the test attribute does not open the `tests` module at the bottom of the source.
+[TEST] crates/harbor/command_line/src/main.rs:2:5: a decision inside a main. No test reaches a main, so nothing decides there: a main parses the command line, delegates, reports and sets the status.
+[TEST] crates/harbor/command_line/src/main.rs:3:5: a decision inside a main. No test reaches a main, so nothing decides there: a main parses the command line, delegates, reports and sets the status.
+[TEST] crates/harbor/command_line/src/main.rs:3:31: a decision inside a main. No test reaches a main, so nothing decides there: a main parses the command line, delegates, reports and sets the status.
+[TEST] crates/harbor/command_line/src/main.rs:4:5: a decision inside a main. No test reaches a main, so nothing decides there: a main parses the command line, delegates, reports and sets the status.
+[TEST] crates/harbor/command_line/src/main.rs:5:25: a decision inside a main. No test reaches a main, so nothing decides there: a main parses the command line, delegates, reports and sets the status.
+[TEST] crates/harbor/command_line/src/main.rs:6:5: a decision inside a main. No test reaches a main, so nothing decides there: a main parses the command line, delegates, reports and sets the status.
+[TEST] crates/harbor/command_line/src/main.rs:7:5: a decision inside a main. No test reaches a main, so nothing decides there: a main parses the command line, delegates, reports and sets the status.
+[TEST] crates/harbor/command_line/src/main.rs:8:5: a decision inside a main. No test reaches a main, so nothing decides there: a main parses the command line, delegates, reports and sets the status.
+[TEST] crates/harbor/command_line/src/main.rs:9:5: a decision inside a main. No test reaches a main, so nothing decides there: a main parses the command line, delegates, reports and sets the status.
+[TEST] crates/harbor/core/berth/src/lib.rs:89:22: a unit test starts no program. Its crate is not excluded by `package(=<crate>)` in the default filter of .config/nextest.toml.
+[TEST] crates/harbor/core/berth/src/lib.rs:90:24: a unit test touches no infrastructure, and this source names a library behind it.
+[TEST] crates/harbor/core/berth/tests/ship.rs: a test lives inline in the source it proves, and the directory `tests` contains only `tests/assets` and the suites a profile of .config/nextest.toml selects by `binary(~<suite>)`.
+[UBIQUITOUS-LANGUAGE] crates/harbor/adapter/store/docs/UBIQUITOUS_LANGUAGE.md: is not the book the program prints from the vocabulary.toml of its crate. `cargo run --package gates -- book` prints it.
+[UBIQUITOUS-LANGUAGE] crates/harbor/adapter/store_file/docs/UBIQUITOUS_LANGUAGE.md: is not the book the program prints from the vocabulary.toml of its crate. `cargo run --package gates -- book` prints it.
+[UBIQUITOUS-LANGUAGE] crates/harbor/application/docs/UBIQUITOUS_LANGUAGE.md: is not the book the program prints from the vocabulary.toml of its crate. `cargo run --package gates -- book` prints it.
+[UBIQUITOUS-LANGUAGE] crates/harbor/command_line/docs/UBIQUITOUS_LANGUAGE.md: is not the book the program prints from the vocabulary.toml of its crate. `cargo run --package gates -- book` prints it.
+[UBIQUITOUS-LANGUAGE] crates/harbor/core/berth/docs/UBIQUITOUS_LANGUAGE.md: is not the book the program prints from the vocabulary.toml of its crate. `cargo run --package gates -- book` prints it.
 [UNSAFE-CODE] Cargo.toml: the manifest of the workspace must forbid unsafe_code.
-[UNSAFE-CODE] crates/products/harbor/core/berth/Cargo.toml: sets the lint unsafe_code outside the manifest of the workspace.
-[UNSAFE-CODE] crates/products/harbor/core/berth/src/lib.rs:74:5: uses unsafe, and no module of this repository may.
-[UNUSED-TERM] crates/products/harbor/core/berth/vocabulary.toml: defines the term `Given`, but no package name and no identifier in production code uses it.
-[UNUSED-TERM] crates/products/harbor/core/berth/vocabulary.toml: defines the term `Lantern`, but no package name and no identifier in production code uses it.
-[VERB] crates/products/harbor/core/berth/src/lib.rs:28:8: `fn quay` is named for the thing `quay` (Where ships are moored.), but it is not a getter, whose body is one line or a `match self` whose arms are values. Put the verb in front of the thing, such as `parse_`, `resolve_` or `compose_`.
-[VERB] crates/products/harbor/core/berth/tests/ship.rs:1:4: `fn ship` is named for the thing `ship` (), but it is not a getter, whose body is one line or a `match self` whose arms are values. Put the verb in front of the thing, such as `parse_`, `resolve_` or `compose_`.
+[UNSAFE-CODE] crates/harbor/core/berth/Cargo.toml: sets the lint unsafe_code outside the manifest of the workspace.
+[UNSAFE-CODE] crates/harbor/core/berth/src/lib.rs:74:5: uses unsafe, and no module of this repository may.
+[UNUSED-TERM] crates/harbor/core/berth/vocabulary.toml: defines the term `Given`, but no package name and no identifier in production code uses it.
+[UNUSED-TERM] crates/harbor/core/berth/vocabulary.toml: defines the term `Lantern`, but no package name and no identifier in production code uses it.
+[VERB] crates/harbor/core/berth/src/lib.rs:28:8: `fn quay` is named for the thing `quay` (Where ships are moored.), but it is not a getter, whose body is one line or a `match self` whose arms are values. Put the verb in front of the thing, such as `parse_`, `resolve_` or `compose_`.
+[VERB] crates/harbor/core/berth/tests/ship.rs:1:4: `fn ship` is named for the thing `ship` (), but it is not a getter, whose body is one line or a `match self` whose arms are values. Put the verb in front of the thing, such as `parse_`, `resolve_` or `compose_`.
 [WORD] .claude/hooks/ship.sh:4:1: `last` names a position and never a thing. State the first, the last, the start or the end of what.
 [WORD] .claude/hooks/ship.sh:5:5: `given` contains a word that names nothing. State what the value is.
 [WORD] .claude/hooks/ship.sh:6:1: `get_ship` begins with a verb that names no work. Name the real work of the function.
 [WORD] README.md:1:1: `stands` is wrong in every technical text. State what the thing is and what it does.
-[WORD] crates/products/harbor/core/berth/src/lib.rs:19:12: `new` is a constructor of its own. Every constructor is From or TryFrom.
-[WORD] crates/products/harbor/core/berth/src/lib.rs:20:18: `with_depth` is a constructor of its own. Every constructor is From or TryFrom.
-[WORD] crates/products/harbor/core/berth/src/lib.rs:22:12: `get_depth` begins with a verb that names no work. Name the real work of the function.
-[WORD] crates/products/harbor/core/berth/src/lib.rs:24:8: `take_ship` is named for what a person does. Name what the program does.
-[WORD] crates/products/harbor/core/berth/src/lib.rs:25:8: `print_ship` begins with print. Implement Display and let the call site print.
-[WORD] crates/products/harbor/core/berth/src/lib.rs:26:8: `last` names a position and never a thing. State the first, the last or the end of what.
-[WORD] crates/products/harbor/core/berth/src/lib.rs:27:8: `done` states only that something happened. Name the work or the thing.
-[WORD] crates/products/harbor/core/berth/src/lib.rs:30:13: `first` names a position and never a thing. State the first, the last, the start or the end of what.
-[WORD] crates/products/harbor/core/berth/src/lib.rs:60:7: `TWO` is a number. It counts and never states what the value is.
-[WORD] crates/products/harbor/core/berth/src/lib.rs:62:12: `MOORED` is a past tense alone. Name what the value is, not what was done to it.
-[WORD] crates/products/harbor/core/berth/src/lib.rs:64:5: `util` marks a concept nobody has found yet. Name the concept.
-[WORD] crates/products/harbor/core/berth/src/lib.rs:65:5: `load` is an activity and no thing. A module is named for what it is.
-[WORD] crates/products/harbor/core/berth/src/lib.rs:69:13: `ship_moored` is a past tense alone. Name what the value is, not what was done to it.
-[WORD] crates/products/harbor/core/berth/src/lib.rs:69:31: `helper` marks a concept nobody has found yet. Name the concept.
-[WORD] crates/products/harbor/core/berth/src/lib.rs:70:9: `mooring` is named for the act that made it. Name what the value is.
-[WORD] crates/products/harbor/core/berth/src/lib.rs:71:9: `the_run_of_ship` contains a word that names nothing. State what the value is.
-[WORD] crates/products/harbor/core/berth/src/lib.rs:72:9: `number_ship` contains a word that names nothing. State what the value is.
-[WORD] crates/products/harbor/core/berth/src/lib.rs:73:14: `finished` is named for an act and not for what the value is.
-[WORD] crates/products/harbor/core/berth/src/lib.rs:75:9: `ship_aimed` contains a refused verb. A pointer points, it never aims.
-[WORD] crates/products/harbor/core/berth/src/lib.rs:76:22: `asked` contains a refused verb. Nothing here speaks: a program requests and responds.
-[WORD] crates/products/harbor/core/berth/src/lib.rs:77:10: `nine` is a number. It counts and never states what the value is.
-[WORD] crates/products/harbor/core/berth/src/lib.rs:88:8: `a_ship_that_nobody_moors_refuses` contains a word of a refusal, and only a gate refuses. In the code a failure is an error.
+[WORD] crates/harbor/core/berth/src/lib.rs:19:12: `new` is a constructor of its own. Every constructor is From or TryFrom.
+[WORD] crates/harbor/core/berth/src/lib.rs:20:18: `with_depth` is a constructor of its own. Every constructor is From or TryFrom.
+[WORD] crates/harbor/core/berth/src/lib.rs:22:12: `get_depth` begins with a verb that names no work. Name the real work of the function.
+[WORD] crates/harbor/core/berth/src/lib.rs:24:8: `take_ship` is named for what a person does. Name what the program does.
+[WORD] crates/harbor/core/berth/src/lib.rs:25:8: `print_ship` begins with print. Implement Display and let the call site print.
+[WORD] crates/harbor/core/berth/src/lib.rs:26:8: `last` names a position and never a thing. State the first, the last or the end of what.
+[WORD] crates/harbor/core/berth/src/lib.rs:27:8: `done` states only that something happened. Name the work or the thing.
+[WORD] crates/harbor/core/berth/src/lib.rs:30:13: `first` names a position and never a thing. State the first, the last, the start or the end of what.
+[WORD] crates/harbor/core/berth/src/lib.rs:60:7: `TWO` is a number. It counts and never states what the value is.
+[WORD] crates/harbor/core/berth/src/lib.rs:62:12: `MOORED` is a past tense alone. Name what the value is, not what was done to it.
+[WORD] crates/harbor/core/berth/src/lib.rs:64:5: `util` marks a concept nobody has found yet. Name the concept.
+[WORD] crates/harbor/core/berth/src/lib.rs:65:5: `load` is an activity and no thing. A module is named for what it is.
+[WORD] crates/harbor/core/berth/src/lib.rs:69:13: `ship_moored` is a past tense alone. Name what the value is, not what was done to it.
+[WORD] crates/harbor/core/berth/src/lib.rs:69:31: `helper` marks a concept nobody has found yet. Name the concept.
+[WORD] crates/harbor/core/berth/src/lib.rs:70:9: `mooring` is named for the act that made it. Name what the value is.
+[WORD] crates/harbor/core/berth/src/lib.rs:71:9: `the_run_of_ship` contains a word that names nothing. State what the value is.
+[WORD] crates/harbor/core/berth/src/lib.rs:72:9: `number_ship` contains a word that names nothing. State what the value is.
+[WORD] crates/harbor/core/berth/src/lib.rs:73:14: `finished` is named for an act and not for what the value is.
+[WORD] crates/harbor/core/berth/src/lib.rs:75:9: `ship_aimed` contains a refused verb. A pointer points, it never aims.
+[WORD] crates/harbor/core/berth/src/lib.rs:76:22: `asked` contains a refused verb. Nothing here speaks: a program requests and responds.
+[WORD] crates/harbor/core/berth/src/lib.rs:77:10: `nine` is a number. It counts and never states what the value is.
+[WORD] crates/harbor/core/berth/src/lib.rs:88:8: `a_ship_that_nobody_moors_refuses` contains a word of a refusal, and only a gate refuses. In the code a failure is an error.
 [WORD] nix/default.nix:3:3: `ship_moored` is a past tense alone. Name what the value is, not what was done to it.
 [WORD] nix/default.nix:5:5: `whole_ship` contains whole. State the thing without it.
 [WORD] nix/default.nix:7:5: `print_ship` begins with print. Implement Display and let the call site print.

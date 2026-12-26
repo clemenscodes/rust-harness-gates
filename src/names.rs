@@ -1,4 +1,5 @@
 use crate::finding::{Fault, Finding};
+use crate::setting::PATH;
 use crate::source::Name;
 use crate::tree::Tree;
 use crate::vocabulary::split_words;
@@ -113,10 +114,11 @@ impl Rule {
     }
 }
 
-pub fn text_words(text: &str) -> impl Iterator<Item = (usize, String)> {
-    text.lines().enumerate().flat_map(|(index, line)| {
+pub fn text_words(text: &str, own: &[String]) -> impl Iterator<Item = (usize, String)> {
+    text.lines().enumerate().flat_map(move |(index, line)| {
         let words = split_words(line).into_iter().map(|word| word.to_lowercase());
-        words.filter(|word| lists(&WORDS.texts, word)).map(move |word| (index + 1, word))
+        let refused = words.filter(|word| lists(&WORDS.texts, word) || own.contains(word));
+        refused.map(move |word| (index + 1, word))
     })
 }
 
@@ -134,7 +136,8 @@ pub fn judge(tree: &Tree) -> Result<Vec<Finding>, Fault> {
     let nouns = &tree.setting.nouns;
     let mut findings = Vec::new();
     for file in &tree.files {
-        for (line, word) in text_words(&file.text) {
+        let own = if file.path == PATH { &[][..] } else { &tree.setting.texts };
+        for (line, word) in text_words(&file.text, own) {
             let message = format!(
                 "`{word}` is wrong in every technical text. State what the thing is and what it does."
             );
