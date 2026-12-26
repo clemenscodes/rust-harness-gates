@@ -1,3 +1,7 @@
+[TEST] crates/counter/core/src/gauge/mod.rs:4:9: reaches the `tests` of the crate root. A fixture or a helper lives in the `tests` of the module whose concept it builds, and another module imports it from there: `use crate::<module>::tests::fixture::<Name>`.
+[TEST] crates/counter/core/src/gauge/mod.rs:5:5: reaches the `tests` of the crate root. A fixture or a helper lives in the `tests` of the module whose concept it builds, and another module imports it from there: `use crate::<module>::tests::fixture::<Name>`.
+[TEST] crates/counter/core/src/gauge/mod.rs:6:9: reaches the `tests` of the crate root. A fixture or a helper lives in the `tests` of the module whose concept it builds, and another module imports it from there: `use crate::<module>::tests::fixture::<Name>`.
+[TEST] crates/counter/core/src/gauge/mod.rs:14:24: reaches the `tests` of the crate root. A fixture or a helper lives in the `tests` of the module whose concept it builds, and another module imports it from there: `use crate::<module>::tests::fixture::<Name>`.
 [TEST] crates/counter/core/tests/memory/main.rs: a test lives inline in the source it proves, and the directory `tests` contains only `tests/assets` and the suites a profile of .config/nextest.toml selects by `binary(~<suite>)`.
 [UBIQUITOUS-LANGUAGE] crates/counter/core/docs/UBIQUITOUS_LANGUAGE.md: is not the book the program prints from the vocabulary.toml of its crate. `cargo run --package gates -- book` prints it.
 [WORD] README.md:1:1: `keep` is wrong in every technical text. State what the thing is and what it does.
