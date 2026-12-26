@@ -30,7 +30,6 @@
 [ERROR] crates/rule_text/src/lib.rs:14:28: `error.to_string()` turns an error into a text that goes into a field or a variant. Make the error the source of the error that wraps it instead.
 [ERROR] crates/rule_type/src/lib.rs:1:1: the type `Error` belongs to no concept. Name it for the concept that fails, as docs/STYLE.md states.
 [ERROR] crates/rule_use/src/lib.rs:1:5: `crate::Error` names an error that belongs to no concept. Use the error of the concept that fails.
-[SIBLING] crates: `rule_admitted`, `rule_group`, `rule_opaque`, `rule_reason`, `rule_text`, `rule_type`, `rule_use` share the word `rule` and miss the parent it names; make them `rule/...`.
 [SIGNATURE] crates/edge/src/lib.rs:38:1: `fn compose_variant` returns a Result and does not state so. Name it try_ and the caller reads the failure before the body.
 [SIGNATURE] crates/edge/src/lib.rs:42:1: `fn compose_mapping` returns a Result and does not state so. Name it try_ and the caller reads the failure before the body.
 [WORD] crates/edge/src/lib.rs:4:28: `Other` contains a word that names nothing. State what the value is.

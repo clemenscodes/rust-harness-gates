@@ -27,7 +27,7 @@ pub fn judge(tree: &Tree) -> Vec<Finding> {
                 });
             let names = directory.parent().zip(directory.file_name());
             if let Some((parent, name)) = names
-                .filter(|(parent, _)| !excluded && !parent.as_os_str().is_empty())
+                .filter(|(parent, _)| !excluded && !["", "crates"].map(Path::new).contains(parent))
             {
                 insert(&parent.display().to_string(), &name.to_string_lossy());
             }
