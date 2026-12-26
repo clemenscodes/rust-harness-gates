@@ -1,5 +1,12 @@
 [package]
 name = "counter_core"
 
+[features]
+default = ["fixture"]
+fixture = ["gauge/fixture"]
+
 [dependencies]
-gauge.workspace = true
+gauge = { workspace = true, features = ["fixture"] }
+
+[dev-dependencies]
+gauge = { workspace = true, features = ["fixture"] }

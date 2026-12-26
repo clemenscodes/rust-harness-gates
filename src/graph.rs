@@ -14,6 +14,7 @@ struct Manifest {
     #[serde(rename = "dev-dependencies")]
     development_dependencies: toml::Table,
     target: BTreeMap<String, Manifest>,
+    features: BTreeMap<String, Vec<String>>,
     lints: toml::Table,
     workspace: Workspace,
 }
@@ -90,7 +91,25 @@ fn parse_manifest(file: &File) -> Result<Manifest, Fault> {
     toml::from_str(&file.text).map_err(|error| Fault::at(&file.path)(&error))
 }
 
+const FIXTURE: &str = "fixture";
+
 impl Manifest {
+    fn fixture_owners(&self) -> Vec<&str> {
+        let tables = [&self.dependencies, &self.workspace.dependencies];
+        let entries = tables.into_iter().flatten().filter(|(_, entry)| {
+            let features = entry.get("features").and_then(toml::Value::as_array);
+            features
+                .is_some_and(|features| features.iter().any(|name| name.as_str() == Some(FIXTURE)))
+        });
+        let features = self.features.iter().filter(|(name, enabled)| {
+            let mut enabled = enabled.iter().filter_map(|entry| entry.rsplit('/').next());
+            *name != FIXTURE && enabled.any(|entry| entry == FIXTURE)
+        });
+        let names = entries.map(|(name, _)| name).chain(features.map(|(name, _)| name));
+        let platforms = self.target.values().flat_map(Self::fixture_owners);
+        names.map(String::as_str).chain(platforms).collect()
+    }
+
     fn dependencies(&self, workspace: &Workspace, directory: &str) -> Vec<Dependency> {
         let tables = [(false, &self.dependencies), (true, &self.development_dependencies)];
         let mut dependencies = Vec::new();
@@ -300,6 +319,9 @@ fn judge_manifests(tree: &Tree) -> Vec<Finding> {
         let Ok(manifest) = parse_manifest(file) else {
             continue;
         };
+        for name in manifest.fixture_owners() {
+            findings.push(Finding::of("test", &file.path, format!("`{name}` enables the feature `fixture` for production code. Only an entry of [dev-dependencies] enables it.")));
+        }
         let level = |lints: &toml::Table| {
             lints.get("rust").and_then(|table| table.get("unsafe_code")).cloned()
         };

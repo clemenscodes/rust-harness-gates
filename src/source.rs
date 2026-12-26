@@ -24,6 +24,11 @@ pub struct Source {
     pub uses: Vec<Name>,
 }
 
+const TEST_MODULES: [(&str, &str); 2] = [
+    ("tests", "#[cfg(test)]"),
+    ("fixture", "#[cfg(any(test,feature=\"fixture\"))]"),
+];
+
 impl Source {
     pub fn parse(file: &File) -> Option<Self> {
         let File { path, text } = file;
@@ -91,17 +96,27 @@ fn name(kind: &str, node: &Syntax<'_>, production_end: usize, line_offset: usize
 
 fn production_end(root: &Syntax<'_>) -> usize {
     let items: Vec<_> = root.children().filter(Node::is_named).collect();
-    let Some((module, items)) = items.split_last() else {
-        return usize::MAX;
-    };
-    if module.kind() != "mod_item" || module.field("name").is_none_or(|name| name.text() != "tests")
-    {
-        return usize::MAX;
+    let mut items = items.as_slice();
+    let mut end = usize::MAX;
+    for (name, attribute) in TEST_MODULES {
+        let Some((module, front)) = items.split_last() else {
+            break;
+        };
+        if module.kind() != "mod_item"
+            || module.field("name").is_none_or(|node| node.text() != name)
+        {
+            continue;
+        }
+        let count = front.iter().rev().take_while(|item| item.kind() == "attribute_item").count();
+        let (front, attributes) = front.split_at(front.len() - count);
+        let test = attributes.iter().find(|item| item.text().replace(' ', "") == attribute);
+        let Some(test) = test else {
+            break;
+        };
+        end = test.range().start;
+        items = front;
     }
-    let attributes = items.iter().rev().take_while(|item| item.kind() == "attribute_item");
-    let mut test_attributes = attributes
-        .filter(|item| item.text().replace(' ', "") == "#[cfg(test)]");
-    test_attributes.next().map_or(usize::MAX, |item| item.range().start)
+    end
 }
 
 fn shell_names(syntax: &Root) -> Vec<Name> {
