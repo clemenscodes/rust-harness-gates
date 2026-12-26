@@ -26,6 +26,9 @@ gates check              judge the tree in the current directory
 gates book               print the book of terms of every crate
 gates coverage <crate>   run the tests of a crate and judge the regions they reach,
                          with every further argument passed to cargo
+gates coverage <crate> --program <path>
+                         judge as well what the tests reach in a program they start,
+                         built ahead with the same instrumentation
 gates commit <file>      judge the message of a commit";
 
 pub fn main() -> ExitCode {

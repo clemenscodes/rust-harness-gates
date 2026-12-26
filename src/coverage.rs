@@ -64,6 +64,7 @@ fn output(command: &mut Command) -> Result<Vec<u8>, Fault> {
 }
 
 pub fn judge(package: &str, arguments: &[&str]) -> Result<Vec<Finding>, Fault> {
+    let (programs, arguments) = split_programs(arguments);
     let target = std::env::var_os("CARGO_TARGET_DIR").unwrap_or_else(|| "target".into());
     let directory = Path::new(&target).join(format!("coverage_profiles/{}", process::id()));
     fs::create_dir_all(&directory).map_err(|error| Fault::at(directory.display())(&error))?;
@@ -83,7 +84,8 @@ pub fn judge(package: &str, arguments: &[&str]) -> Result<Vec<Finding>, Fault> {
         "--message-format",
         "json-render-diagnostics",
     ]))?;
-    let (executables, manifest) = executables(&build)?;
+    let (mut executables, manifest) = executables(&build)?;
+    executables.extend(programs);
     let setting = fs::read_to_string(END_TO_END_SETTING).unwrap_or_default();
     let run: &[&str] = match is_end_to_end(&setting, package) {
         true => &["test", "--tests"],
@@ -105,6 +107,15 @@ pub fn judge(package: &str, arguments: &[&str]) -> Result<Vec<Finding>, Fault> {
         println!("[COVERAGE] every region of {package} is covered by its tests.");
     }
     Ok(findings)
+}
+
+fn split_programs<'a>(mut arguments: &'a [&'a str]) -> (Vec<PathBuf>, &'a [&'a str]) {
+    let mut programs = Vec::new();
+    while let ["--program", program, rest @ ..] = arguments {
+        programs.push(PathBuf::from(program));
+        arguments = rest;
+    }
+    (programs, arguments)
 }
 
 fn executables(build: &[u8]) -> Result<(Vec<PathBuf>, PathBuf), Fault> {
