@@ -9,6 +9,7 @@ default_value
 default_value_t
 help
 hide
+InvalidValue
 long
 MissingRequiredArgument
 Parser

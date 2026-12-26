@@ -19,6 +19,7 @@ definition_provider
 delta_line
 delta_start
 Diagnostic
+DiagnosticRelatedInformation
 diagnostics
 DiagnosticSeverity
 DidChangeTextDocument
@@ -91,6 +92,7 @@ PublishDiagnostics
 PublishDiagnosticsParams
 Range
 READONLY
+related_information
 result_id
 save
 semantic_tokens_provider

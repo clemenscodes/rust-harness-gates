@@ -55,6 +55,7 @@ new_multi_thread
 next_entry
 next_line
 num_alive_tasks
+num_workers
 OnceCell
 oneshot
 open_sender

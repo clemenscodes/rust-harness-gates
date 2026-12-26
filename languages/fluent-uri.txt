@@ -6,6 +6,7 @@ decode
 eq_lowercase
 fluent_uri
 into_bytes
+into_string
 is_absolute
 ParseError
 path

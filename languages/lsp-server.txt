@@ -3,7 +3,10 @@ Connection
 ContentModified
 data
 ErrorCode
+handle_shutdown
 id
+initialize_finish
+initialize_start
 InternalError
 InvalidParams
 InvalidRequest
@@ -13,10 +16,12 @@ Message
 message
 method
 MethodNotFound
+new_err
 new_ok
 Notification
 params
 ParseError
+ProtocolError
 receiver
 Request
 RequestFailed
@@ -26,3 +31,4 @@ response_result
 ResponseError
 sender
 ServerNotInitialized
+stdio

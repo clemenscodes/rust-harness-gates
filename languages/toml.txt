@@ -1,3 +1,6 @@
+as_bool
+as_table
+Boolean
 Datetime
 de
 DeArray
@@ -5,6 +8,7 @@ DeString
 DeTable
 DeValue
 Float
+Integer
 message
 Spanned
 Table
