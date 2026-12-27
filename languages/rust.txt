@@ -443,6 +443,8 @@ LinesAny
 lock
 LockResult
 loop
+macro_export
+macro_rules
 main
 Map
 map
@@ -469,6 +471,7 @@ MIN
 min
 min_by
 mod
+module_path
 move
 Mul
 mul
@@ -718,6 +721,7 @@ StdoutLock
 str
 String
 string
+stringify
 strip_prefix
 strip_suffix
 StripPrefixError
