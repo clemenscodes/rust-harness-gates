@@ -7,7 +7,7 @@
 [LANGUAGE] packages/shelf/src/main/java/shelf/Shelf.java:25:31: `Function` is not made of words of this project's vocabulary.
 [LANGUAGE] packages/shelf/vocabulary.toml: the term `Lamp` has no definition.
 [PARTICIPLE] packages/shelf/vocabulary.toml:1:1: `Shelf Ordering` has a participle as its head, its last word. A term names a thing. If the head really is a noun, the owner adds it to `nouns` in gates/setting.toml.
-[UBIQUITOUS-LANGUAGE] packages/shelf/docs/UBIQUITOUS_LANGUAGE.md: is not the book the program prints from the vocabulary.toml of its project. `cargo run --package gates -- book` prints it.
+[UBIQUITOUS-LANGUAGE] packages/shelf/docs/UBIQUITOUS_LANGUAGE.md: is not the book the program prints from the vocabulary.toml of its project. `gates book` prints it.
 [UNUSED-TERM] packages/shelf/vocabulary.toml: defines the term `Drawer`, but no package name and no identifier in production code uses it.
 [UNUSED-TERM] packages/shelf/vocabulary.toml: defines the term `Shelf Ordering`, but no package name and no identifier in production code uses it.
 [WORD] packages/loose/Loose.java:2:9: `getCount` begins with a verb that names no work. Name the real work of the function.

@@ -20,6 +20,7 @@ shebang = '^#!/.*sh'
 [[command]]
 gate = "rustfmt"
 words = ["cargo", "fmt", "--all", "--check"]
+crates = true
 
 [[command]]
 gate = "book"

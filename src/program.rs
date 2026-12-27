@@ -22,6 +22,7 @@ struct Program {
     files: Option<String>,
     shebang: Option<String>,
     directories: bool,
+    crates: bool,
     refused_output: Option<String>,
 }
 
@@ -42,7 +43,8 @@ pub fn judge(tree: &Tree) -> Result<Vec<Finding>, Fault> {
     let commands: Commands = toml::from_str(include_str!("../commands.toml"))
         .expect("commands.toml");
     let mut findings = Vec::new();
-    for program in &commands.command {
+    let commands = commands.command.iter();
+    for program in commands.filter(|program| !program.crates || !tree.crates.is_empty()) {
         let selected = select(tree, program);
         if program.directories {
             let directories = selected.par_iter().map(|file| {

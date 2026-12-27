@@ -4,7 +4,7 @@ use std::collections::BTreeMap;
 use std::fs;
 use std::path::Path;
 
-pub const PATH: &str = "gates/setting.toml";
+pub const PATH: &str = "gates.toml";
 
 #[derive(Default, Deserialize)]
 #[serde(default, deny_unknown_fields)]

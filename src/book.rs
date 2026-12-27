@@ -54,7 +54,7 @@ pub fn judge(tree: &Tree) -> Result<Vec<Finding>, Fault> {
         let path = format!("{}/{FILE}", vocabulary.directory);
         if tree.text(&path) != Some(&print(vocabulary.terms)) {
             let message = format!(
-                "is not the book the program prints from the vocabulary.toml of its {}. `cargo run --package gates -- book` prints it.",
+                "is not the book the program prints from the vocabulary.toml of its {}. `gates book` prints it.",
                 vocabulary.owner
             );
             findings.push(Finding::of("ubiquitous-language", &path, message));

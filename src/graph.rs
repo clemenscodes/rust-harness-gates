@@ -397,12 +397,7 @@ fn judge_manifests(tree: &Tree) -> Vec<Finding> {
             .iter()
             .map(|item| item.directory.clone())
             .collect();
-        let members: BTreeSet<String> = manifest
-            .workspace
-            .members
-            .into_iter()
-            .filter(|member| member != "gates")
-            .collect();
+        let members: BTreeSet<String> = manifest.workspace.members.into_iter().collect();
         for directory in members.symmetric_difference(&directories) {
             let state = if members.contains(directory) {
                 "is a member without a crate"

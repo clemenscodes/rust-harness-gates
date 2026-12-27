@@ -1,7 +1,8 @@
 # rust-harness-gates
 
 The gates every repository of the Rust harness shares: rules and words as data, and one small
-program that reads them. A repository links this crate and contains no copy of a gate.
+program that reads them. A repository takes the program from the flake of this one and contains no
+copy of a gate.
 
 ## The data
 
@@ -45,32 +46,23 @@ gates commit <file>      judge the message of a commit
 
 ## Usage in a repository
 
-`gates/Cargo.toml` is a member of the workspace:
+The flake of a repository names this one as an input:
 
-```toml
-[package]
-name = "gates"
-version = "0.0.0"
-edition = "2024"
-publish = false
-
-[[bin]]
-name = "gates"
-path = "src/main.rs"
-
-[dependencies]
-rust_harness_gates = { git = "https://github.com/clemenscodes/rust-harness-gates" }
+```nix
+rust-harness-gates = {
+  url = "github:clemenscodes/rust-harness-gates";
+  inputs = {
+    crane.follows = "crane";
+    nixpkgs.follows = "nixpkgs";
+    rust-overlay.follows = "rust-overlay";
+  };
+};
 ```
 
-`gates/src/main.rs` calls it:
-
-```rust
-fn main() -> std::process::ExitCode {
-    rust_harness_gates::main()
-}
-```
-
-`Cargo.lock` pins the commit. `cargo update --package rust_harness_gates` moves it.
+`packages.x86_64-linux.gates` is the program. The dev shell, the checks of the flake and the hook
+`commit-msg` take it from there, so a repository contains no crate, no member and no directory for
+the gates. `flake.lock` pins the commit, and `nix flake update rust-harness-gates` moves it. Every
+member of the workspace is a crate under `crates`, and the gate `dependencies` refuses any other.
 
 ### The vocabulary of a crate
 
@@ -112,7 +104,7 @@ not apply to it.
 
 ### The setting of a repository
 
-`gates/setting.toml` is optional and contains what only this repository needs:
+`gates.toml` at the root is optional and contains what only this repository needs:
 
 ```toml
 nouns = ["posting"]

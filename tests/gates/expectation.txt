@@ -7,6 +7,7 @@
 [CRATE-NAME] crates/harbor/core/berth/Cargo.toml: the crate is named `harbor_core_quay`, and its path names it `harbor_core_berth`.
 [DEPENDENCIES] Cargo.toml: `crates/harbor/core/berth` is a crate that is no member.
 [DEPENDENCIES] Cargo.toml: `crates/harbor/pier` is a member without a crate.
+[DEPENDENCIES] Cargo.toml: `gates` is a member without a crate.
 [DEPENDENCIES] crates/harbor/command_line/moon.yml: the crate has no moon.yml, so moon knows nothing of it.
 [DEPENDENCIES] crates/harbor/core/berth/moon.yml: the dependsOn leaves out the production dependency `harbor_application` of the Cargo.toml, so neither the cache nor the constraints of moon see it.
 [DEPENDENCIES] crates/harbor/infrastructure/store_file/moon.yml: the dependsOn names `harbor_core_berth`, which the Cargo.toml never names.
@@ -116,11 +117,11 @@
 [TEST] crates/harbor/core/berth/src/lib.rs:96:24: a unit test touches no infrastructure, and this source names a library behind it.
 [TEST] crates/harbor/core/berth/tests/ship.rs: a test lives inline in the source it proves, and the directory `tests` contains only `tests/assets` and the suites a profile of .config/nextest.toml selects by `binary(~<suite>)`.
 [TEST] crates/harbor/infrastructure/store_file/src/lib.rs:1:19: the test attribute does not open the `tests` module at the bottom of the source.
-[UBIQUITOUS-LANGUAGE] crates/harbor/application/docs/UBIQUITOUS_LANGUAGE.md: is not the book the program prints from the vocabulary.toml of its crate. `cargo run --package gates -- book` prints it.
-[UBIQUITOUS-LANGUAGE] crates/harbor/command_line/docs/UBIQUITOUS_LANGUAGE.md: is not the book the program prints from the vocabulary.toml of its crate. `cargo run --package gates -- book` prints it.
-[UBIQUITOUS-LANGUAGE] crates/harbor/core/berth/docs/UBIQUITOUS_LANGUAGE.md: is not the book the program prints from the vocabulary.toml of its crate. `cargo run --package gates -- book` prints it.
-[UBIQUITOUS-LANGUAGE] crates/harbor/infrastructure/store/docs/UBIQUITOUS_LANGUAGE.md: is not the book the program prints from the vocabulary.toml of its crate. `cargo run --package gates -- book` prints it.
-[UBIQUITOUS-LANGUAGE] crates/harbor/infrastructure/store_file/docs/UBIQUITOUS_LANGUAGE.md: is not the book the program prints from the vocabulary.toml of its crate. `cargo run --package gates -- book` prints it.
+[UBIQUITOUS-LANGUAGE] crates/harbor/application/docs/UBIQUITOUS_LANGUAGE.md: is not the book the program prints from the vocabulary.toml of its crate. `gates book` prints it.
+[UBIQUITOUS-LANGUAGE] crates/harbor/command_line/docs/UBIQUITOUS_LANGUAGE.md: is not the book the program prints from the vocabulary.toml of its crate. `gates book` prints it.
+[UBIQUITOUS-LANGUAGE] crates/harbor/core/berth/docs/UBIQUITOUS_LANGUAGE.md: is not the book the program prints from the vocabulary.toml of its crate. `gates book` prints it.
+[UBIQUITOUS-LANGUAGE] crates/harbor/infrastructure/store/docs/UBIQUITOUS_LANGUAGE.md: is not the book the program prints from the vocabulary.toml of its crate. `gates book` prints it.
+[UBIQUITOUS-LANGUAGE] crates/harbor/infrastructure/store_file/docs/UBIQUITOUS_LANGUAGE.md: is not the book the program prints from the vocabulary.toml of its crate. `gates book` prints it.
 [UNSAFE-CODE] Cargo.toml: the manifest of the workspace must forbid unsafe_code.
 [UNSAFE-CODE] crates/harbor/core/berth/Cargo.toml: sets the lint unsafe_code outside the manifest of the workspace.
 [UNSAFE-CODE] crates/harbor/core/berth/src/lib.rs:74:5: uses unsafe, and no module of this repository may.
