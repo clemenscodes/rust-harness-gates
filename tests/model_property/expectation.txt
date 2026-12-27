@@ -1,0 +1,2 @@
+[MODEL] crates/harbor/presentation/panel/src/lib.rs:13:1: derives `Props`, so a caller fills the model and bypasses its view. The view derives `Props`, and the component makes its model from it: `fn Card(props: CardView)` begins with `CardModel::from(&props)`.
+[MODEL] crates/harbor/presentation/panel/src/lib.rs:18:1: derives `Props`, so a caller fills the model and bypasses its view. The view derives `Props`, and the component makes its model from it: `fn Card(props: CardView)` begins with `CardModel::from(&props)`.

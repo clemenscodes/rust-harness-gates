@@ -1,0 +1,5 @@
+[workspace]
+members = ["crates/harbor/presentation/panel"]
+
+[workspace.lints.rust]
+unsafe_code = "forbid"

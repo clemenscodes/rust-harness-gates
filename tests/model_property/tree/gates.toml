@@ -1,0 +1,6 @@
+[admissions]
+ubiquitous-language = ["crates"]
+
+[languages]
+rust = ["Clone", "PartialEq", "allow", "dead_code", "derive"]
+dioxus = ["Props", "dioxus", "prelude"]

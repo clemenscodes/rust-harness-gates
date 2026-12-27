@@ -162,6 +162,11 @@ mod tests {
     }
 
     #[test]
+    fn a_model_a_caller_can_fill_is_a_finding() {
+        judge_case("model_property");
+    }
+
+    #[test]
     fn a_java_project_reports_the_findings_of_its_names() {
         judge_case("java");
     }

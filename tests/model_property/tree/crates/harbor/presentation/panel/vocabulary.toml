@@ -1,0 +1,6 @@
+"Berth" = "A wall at which a ship is moored."
+"Card" = "What shows one thing."
+"Model" = "What a component reads."
+"Panel" = "Where the cards are."
+"Ship" = "A large boat."
+"View" = "What a caller hands to a component."

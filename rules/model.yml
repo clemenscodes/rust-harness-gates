@@ -1,0 +1,10 @@
+id: model-properties
+language: rust
+message: "derives `Props`, so a caller fills the model and bypasses its view. The view derives `Props`, and the component makes its model from it: `fn Card(props: CardView)` begins with `CardModel::from(&props)`."
+rule:
+  kind: struct_item
+  has: {field: name, regex: 'Model$'}
+  follows:
+    kind: attribute_item
+    regex: '^#\s*\[\s*derive\s*\((.*[\s,:(])?Props\b'
+    stopBy: {not: {kind: attribute_item}}
