@@ -2,13 +2,17 @@ use crate::finding::Finding;
 use crate::source::{Root, Source, Syntax};
 use crate::tree::Tree;
 use ast_grep_config::{
-    DeserializeEnv, GlobalRules, RuleCollection, SerializableGlobalRule, from_multiple,
+    DeserializeEnv, GlobalRules, RuleCollection, RuleConfig, SerializableGlobalRule, from_multiple,
     from_yaml_string,
 };
+use ast_grep_core::matcher::MatcherExt;
+use ast_grep_core::tree_sitter::StrDoc;
+use ast_grep_core::{Matcher, NodeMatch};
 use ast_grep_language::SupportLang;
 use include_dir::{Dir, include_dir};
 use rayon::prelude::*;
 use serde::Deserialize;
+use std::collections::HashMap;
 use std::path::Path;
 use std::sync::LazyLock;
 
@@ -63,14 +67,40 @@ fn read(gates: &[&str]) -> RuleCollection<SupportLang> {
     RuleCollection::try_new(rules).expect("the globs of the rules")
 }
 
+type Found<'tree> = NodeMatch<'tree, StrDoc<SupportLang>>;
+
+fn matches<'tree>(
+    rules: &[&RuleConfig<SupportLang>],
+    syntax: &'tree Root,
+) -> Vec<Vec<Found<'tree>>> {
+    let mut every_kind = Vec::new();
+    let mut kinds: HashMap<usize, Vec<usize>> = HashMap::new();
+    for (position, rule) in rules.iter().enumerate() {
+        match rule.matcher.potential_kinds() {
+            Some(potential) => {
+                potential.iter().for_each(|kind| kinds.entry(kind).or_default().push(position));
+            }
+            None => every_kind.push(position),
+        }
+    }
+    let mut found: Vec<Vec<Found<'tree>>> = rules.iter().map(|_| Vec::new()).collect();
+    for node in syntax.root().dfs() {
+        let named = kinds.get(&usize::from(node.kind_id())).into_iter().flatten();
+        for position in named.chain(&every_kind) {
+            found[*position].extend(rules[*position].matcher.match_node(node.clone()));
+        }
+    }
+    found
+}
+
 pub fn names<'tree>(
     language: SupportLang,
     syntax: &'tree Root,
 ) -> Vec<(&'static str, Syntax<'tree>)> {
+    let rules = NAMES.get_rule_from_lang(Path::new(""), language);
     let mut names = Vec::new();
-    for rule in NAMES.get_rule_from_lang(Path::new(""), language) {
-        let root = syntax.root();
-        let nodes = root.find_all(&rule.matcher).map(|found| found.get_node().clone());
+    for (rule, found) in rules.iter().zip(matches(&rules, syntax)) {
+        let nodes = found.iter().map(|found| found.get_node().clone());
         names.extend(nodes.map(|node| (rule.message.as_str(), node)));
     }
     names
@@ -94,14 +124,15 @@ fn judge_source(tree: &Tree, source: &Source) -> Vec<Finding> {
         true => Path::new(&source.path).with_file_name("main.rs"),
         false => Path::new(&source.path).to_path_buf(),
     };
-    for rule in RULES.get_rule_from_lang(&path, source.language) {
+    let rules = RULES.get_rule_from_lang(&path, source.language);
+    for (rule, found) in rules.iter().zip(matches(&rules, &source.syntax)) {
         let header = SCOPES.iter().find(|header| header.id == rule.id).expect("a header");
         if header.metadata.unit && !unit {
             continue;
         }
         let gate = gates().filter(|gate| rule.id.starts_with(gate)).max_by_key(|gate| gate.len());
         let gate = gate.expect("the id of a rule begins with its gate");
-        for found in source.syntax.root().find_all(&rule.matcher) {
+        for found in found {
             if header.metadata.tests || found.range().start < source.production_end {
                 let start = found.start_pos();
                 let position = (start.line() + 1, start.column(&found) + 1);
