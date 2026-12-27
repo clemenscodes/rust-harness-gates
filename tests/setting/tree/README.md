@@ -1,1 +1,1 @@
-A counter must keep its value.
+A counter must grab its value.

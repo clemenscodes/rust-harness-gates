@@ -10,6 +10,8 @@ use std::sync::LazyLock;
 #[derive(Deserialize)]
 struct Words {
     texts: String,
+    #[serde(deserialize_with = "serde_pattern::deserialize")]
+    foreign_texts: Option<Regex>,
     nouns: String,
     term_nouns: String,
     rule: Vec<Rule>,
@@ -138,7 +140,10 @@ fn judge_name(path: &str, name: &Name, nouns: &[String]) -> Option<Finding> {
 pub fn judge(tree: &Tree) -> Result<Vec<Finding>, Fault> {
     let nouns = &tree.setting.nouns;
     let mut findings = Vec::new();
-    for file in &tree.files {
+    let foreign = |path: &str| {
+        WORDS.foreign_texts.as_ref().is_some_and(|paths| paths.is_match(path))
+    };
+    for file in tree.files.iter().filter(|file| !foreign(&file.path)) {
         let own = if file.path == PATH { &[][..] } else { &tree.setting.texts };
         for (line, word) in text_words(&file.text, own) {
             let message = format!(

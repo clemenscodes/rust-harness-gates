@@ -91,7 +91,7 @@ repository or linked from git: a linked crate brings its `vocabulary.toml` with 
 
 ```toml
 nouns = ["posting"]
-texts = ["keep", "keeps", "kept"]
+texts = ["foo"]
 
 [admissions]
 unsafe-code = ["crates/platform/wrapper"]

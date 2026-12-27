@@ -67,7 +67,7 @@ fn check(root: &Path) -> Result<Vec<Finding>, Fault> {
     findings.extend(program::judge(&tree)?);
     if findings.is_empty() {
         println!(
-            "[GATES] {} files and {} crates keep to every rule.",
+            "[GATES] {} files and {} crates follow every rule.",
             tree.files.len(),
             tree.crates.len()
         );

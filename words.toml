@@ -1,7 +1,10 @@
 texts = """
 carry carries carried carrying corpus corpora hold holds holding held lie lies lying lay lain
-sit sits sitting sat stand stands standing stood
+sit sits sitting sat stand stands standing stood keep keeps keeping kept keeper keepers
+place places placing placed placement placements
 """
+
+foreign_texts = '^\.taplo/[^/]+\.schema\.json$'
 
 nouns = """
 beginning being binding ceiling encoding ending feed finding heading king listing meaning naming
@@ -25,10 +28,6 @@ message = "contains a refused verb. A pointer points, it never aims."
 [[rule]]
 words = "nought noughts"
 message = "contains nought. Write zero."
-
-[[rule]]
-words = "place places"
-message = "contains place. A value that states where a thing is names that thing: an offset, an address, a position, a slot."
 
 [[rule]]
 words = "whole"
@@ -84,7 +83,7 @@ message = "names a position and never a thing. State the first, the last or the 
 [[rule]]
 kinds = ["function"]
 position = "alone"
-words = "reads refuses writes taken waiting wanted shown kept settled made describes covers mapped readable done own"
+words = "reads refuses writes taken waiting wanted shown settled made describes covers mapped readable done own"
 message = "states only that something happened. Name the work or the thing."
 
 [[rule]]
@@ -110,7 +109,7 @@ message = "marks a concept nobody has found yet. Name the concept."
 kinds = ["value", "constant"]
 position = "alone"
 words = """
-reads refuses writes taken waiting wanted shown kept settled made describes covers mapped readable
+reads refuses writes taken waiting wanted shown settled made describes covers mapped readable
 done own read walked gathered folded trimmed satisfied finished annotated marked padded named opens
 kill resolve cut there here
 """
@@ -159,7 +158,7 @@ gate = "participle"
 kinds = ["term"]
 position = "last"
 words = """
-written given taken found kept made shown done gone known seen built sent spent lost left brought
+written given taken found made shown done gone known seen built sent spent lost left brought
 bought thought told sold
 """
 message = "has a participle as its head, its last word. A term names a thing."

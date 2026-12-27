@@ -1,5 +1,5 @@
 nouns = ["dwelling"]
-texts = ["keep", "kept"]
+texts = ["grab"]
 
 [admissions]
 unsafe-code = ["crates/counter/core"]

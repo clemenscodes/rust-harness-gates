@@ -132,6 +132,18 @@
 [WORD] .claude/hooks/ship.sh:5:5: `given` contains a word that names nothing. State what the value is.
 [WORD] .claude/hooks/ship.sh:6:1: `get_ship` begins with a verb that names no work. Name the real work of the function.
 [WORD] README.md:1:1: `stands` is wrong in every technical text. State what the thing is and what it does.
+[WORD] README.md:2:1: `keep` is wrong in every technical text. State what the thing is and what it does.
+[WORD] README.md:2:1: `keeper` is wrong in every technical text. State what the thing is and what it does.
+[WORD] README.md:2:1: `keepers` is wrong in every technical text. State what the thing is and what it does.
+[WORD] README.md:2:1: `keeping` is wrong in every technical text. State what the thing is and what it does.
+[WORD] README.md:2:1: `keeps` is wrong in every technical text. State what the thing is and what it does.
+[WORD] README.md:2:1: `kept` is wrong in every technical text. State what the thing is and what it does.
+[WORD] README.md:3:1: `place` is wrong in every technical text. State what the thing is and what it does.
+[WORD] README.md:3:1: `placed` is wrong in every technical text. State what the thing is and what it does.
+[WORD] README.md:3:1: `placement` is wrong in every technical text. State what the thing is and what it does.
+[WORD] README.md:3:1: `placements` is wrong in every technical text. State what the thing is and what it does.
+[WORD] README.md:3:1: `places` is wrong in every technical text. State what the thing is and what it does.
+[WORD] README.md:3:1: `placing` is wrong in every technical text. State what the thing is and what it does.
 [WORD] crates/harbor/core/berth/src/lib.rs:19:12: `new` is a constructor of its own. Every constructor is From or TryFrom.
 [WORD] crates/harbor/core/berth/src/lib.rs:20:18: `with_depth` is a constructor of its own. Every constructor is From or TryFrom.
 [WORD] crates/harbor/core/berth/src/lib.rs:22:12: `get_depth` begins with a verb that names no work. Name the real work of the function.
