@@ -1,5 +1,7 @@
 Add
 add_event_listener_with_callback
+add_event_listener_with_callback_and_add_event_listener_options
+add_event_listener_with_callback_and_bool
 Always
 append_child
 array_buffer
@@ -25,8 +27,12 @@ caches
 CanvasRenderingContext2d
 Ccw
 clear_buffer_with_u32_and_u32
+clear_timeout_with_handle
 click
+client_x
+client_y
 clipboard
+closest
 configure
 console
 copy_buffer_to_buffer
@@ -50,10 +56,12 @@ create_shader_module
 create_texture
 create_view
 create_view_with_descriptor
+ctrl_key
 data
 DedicatedWorkerGlobalScope
 Depth32float
 destroy
+disconnect
 dispatch_event
 dispatch_workgroups_indirect_with_u32
 dispatch_workgroups_with_workgroup_count_y_and_workgroup_count_z
@@ -80,6 +88,7 @@ Float32x2
 Float32x3
 Float32x4
 Front
+get_bounding_client_rect
 get_context
 get_current_texture
 get_done
@@ -175,6 +184,7 @@ HtmlCollection
 HtmlElement
 HtmlInputElement
 HtmlTextAreaElement
+is_content_editable
 item
 KeyboardEvent
 KeyboardEventInit
@@ -214,6 +224,7 @@ OneMinusSrc
 OneMinusSrcAlpha
 onmessage
 open
+pointer_id
 pointer_lock_element
 pop_error_scope
 port1
@@ -231,6 +242,8 @@ readable
 ReadableStreamDefaultReader
 ReadableStreamReadResult
 ReadOnlyStorage
+remove_event_listener_with_callback
+remove_event_listener_with_callback_and_bool
 remove_item
 Repeat
 request_adapter
@@ -241,6 +254,7 @@ Response
 Rgba32uint
 Rgba8unorm
 Rgba8unormSrgb
+scroll_to_with_x_and_y
 search
 selection_start
 set_address_mode_u
@@ -284,11 +298,13 @@ set_mip_level
 set_mip_level_count
 set_mipmap_filter
 set_offset
+set_once
 set_onerror
 set_onmessage
 set_onuncapturederror
 set_operation
 set_origin
+set_passive
 set_pipeline
 set_primitive
 set_required_features
@@ -301,6 +317,7 @@ set_size
 set_src_factor
 set_texture
 set_timeout_with_callback
+set_timeout_with_callback_and_timeout_and_arguments_0
 set_type
 set_usage
 set_value

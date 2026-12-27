@@ -62,6 +62,7 @@ checked_ilog10
 checked_neg
 checked_next_power_of_two
 checked_rem
+checked_rem_euclid
 checked_sub_unsigned
 chunks_exact
 chunks_exact_mut
