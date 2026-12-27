@@ -10,6 +10,8 @@ use std::process::Command;
 #[serde(default)]
 struct Manifest {
     package: Package,
+    #[serde(rename = "lib")]
+    library: Library,
     dependencies: toml::Table,
     #[serde(rename = "dev-dependencies")]
     development_dependencies: toml::Table,
@@ -23,6 +25,13 @@ struct Manifest {
 #[serde(default)]
 struct Package {
     name: String,
+}
+
+#[derive(Default, Deserialize)]
+#[serde(default)]
+struct Library {
+    #[serde(rename = "crate-type", alias = "crate_type")]
+    crate_types: Vec<String>,
 }
 
 #[derive(Default, Deserialize)]
@@ -65,7 +74,7 @@ pub struct Crate {
     pub dependencies: Vec<Dependency>,
     pub project: Option<Project>,
     pub terms: BTreeMap<String, String>,
-    pub program: bool,
+    pub entry: Option<&'static str>,
 }
 
 pub struct JavaProject {
@@ -97,8 +106,18 @@ fn parse_manifest(file: &File) -> Result<Manifest, Fault> {
 }
 
 const FIXTURE: &str = "fixture";
+const MAIN: &str = "main.rs";
+const LOADABLE_LIBRARY: &str = "cdylib";
+
+pub fn program_entry(manifest: &File) -> Result<&'static str, Fault> {
+    Ok(parse_manifest(manifest)?.library_entry().unwrap_or(MAIN))
+}
 
 impl Manifest {
+    fn library_entry(&self) -> Option<&'static str> {
+        (self.library.crate_types == [LOADABLE_LIBRARY]).then_some("lib.rs")
+    }
+
     fn fixture_owners(&self) -> Vec<&str> {
         let tables = [&self.dependencies, &self.workspace.dependencies];
         let entries = tables.into_iter().flatten().filter(|(_, entry)| {
@@ -175,13 +194,14 @@ impl Crate {
                 }
                 None => BTreeMap::new(),
             };
+            let main = find(format!("{directory}/src/{MAIN}")).map(|_| MAIN);
             crates.push(Self {
+                entry: manifest.library_entry().or(main),
                 directory: directory.to_string(),
                 dependencies: manifest.dependencies(&workspace, directory),
                 name: manifest.package.name,
                 project,
                 terms,
-                program: find(format!("{directory}/src/main.rs")).is_some(),
             });
         }
         Ok(crates)
@@ -214,7 +234,7 @@ impl Crate {
                 dependencies: dependencies.collect(),
                 project: None,
                 terms: toml::from_str(&text).map_err(|error| Fault::at(path.display())(&error))?,
-                program: false,
+                entry: None,
             });
         }
         Ok(crates)

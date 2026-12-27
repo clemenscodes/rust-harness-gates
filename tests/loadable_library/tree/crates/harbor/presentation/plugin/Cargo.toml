@@ -1,0 +1,8 @@
+[package]
+name = "harbor_presentation_plugin"
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+harbor_infrastructure_chart_paper = { path = "../../infrastructure/chart/paper" }

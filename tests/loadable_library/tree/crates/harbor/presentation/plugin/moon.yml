@@ -1,0 +1,3 @@
+id: "harbor_presentation_plugin"
+tags: [crate, presentation]
+dependsOn: ["harbor_infrastructure_chart_paper"]

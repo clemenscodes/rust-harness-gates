@@ -45,7 +45,7 @@ pub fn judge(tree: &Tree) -> Result<Vec<Finding>, Fault> {
         let manifest = format!("{}/Cargo.toml", item.directory);
         let declaration = item.directory == DECLARATION;
         let modules = tree.sources_of(item).any(|source| module_rank(&source.path).is_some());
-        let own = rank(item).or((item.program && !modules).then_some(LAYERS.len() - 1));
+        let own = rank(item).or((item.entry.is_some() && !modules).then_some(LAYERS.len() - 1));
         if own.is_none() && !modules && !declaration {
             findings.push(Finding::of("layer", &manifest, "no segment core, application, infrastructure or presentation, no module of a layer under src and no src/main.rs give this crate a layer.".into()));
         }
@@ -86,9 +86,9 @@ pub fn judge(tree: &Tree) -> Result<Vec<Finding>, Fault> {
             }
             if LAYERS[outer].segment == "infrastructure"
                 && LAYERS[own].segment != "infrastructure"
-                && !item.program
+                && item.entry.is_none()
             {
-                findings.push(Finding::of("adapter", &manifest, format!("reaches the adapter `{}`, and only the `main` that composes a program may name one. Name the port instead, and let the program compose the adapter.", target.name)));
+                findings.push(Finding::of("adapter", &manifest, format!("reaches the adapter `{}`, and only the entry that composes a program may name one, the `main.rs` or the `lib.rs` of a cdylib. Name the port instead, and let the program compose the adapter.", target.name)));
             }
         }
     }

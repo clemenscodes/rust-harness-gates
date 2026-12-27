@@ -20,7 +20,7 @@ rule: {kind: scoped_identifier, regex: '^(TcpListener|TcpStream|UdpSocket)::'}
 ---
 id: test-decision
 language: rust
-message: "a decision inside a main. No test reaches a main, so nothing decides there: a main parses the command line, delegates, reports and sets the status."
+message: "a decision inside the entry of a program, the `main.rs` or the `lib.rs` of a cdylib. No test reaches it, so nothing decides there: it reads what the program was given, delegates, reports and sets the status."
 files: ['**/src/main.rs']
 rule:
   any:

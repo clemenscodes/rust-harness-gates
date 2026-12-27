@@ -130,6 +130,11 @@ mod tests {
     }
 
     #[test]
+    fn a_library_a_foreign_program_loads_is_a_program_and_decides_nothing() {
+        judge_case("loadable_library");
+    }
+
+    #[test]
     fn a_java_project_reports_the_findings_of_its_names() {
         judge_case("java");
     }

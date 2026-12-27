@@ -1,4 +1,5 @@
 use crate::finding::{Fault, Finding};
+use crate::graph::program_entry;
 use crate::rules::{END_TO_END_SETTING, is_end_to_end};
 use crate::source::Source;
 use crate::tree::File;
@@ -115,9 +116,13 @@ pub fn judge(package: &str, arguments: &[&str]) -> Result<Vec<Finding>, Fault> {
     output(run.stdout(Stdio::inherit()))?;
     let root = std::env::current_dir()
         .map_err(|error| Fault::at("the current directory")(&error))?;
-    let sources = manifest(package)?.with_file_name("src");
+    let manifest = manifest(package)?;
+    let sources = manifest.with_file_name("src");
+    let text = fs::read_to_string(&manifest)
+        .map_err(|error| Fault::at(manifest.display())(&error))?;
+    let entry = program_entry(&File { path: manifest.display().to_string(), text })?;
     let regions = export(&directory.0, &executables, &sources)?;
-    let mut findings = select_gaps(&regions, &sources)?;
+    let mut findings = select_gaps(&regions, &sources.join(entry))?;
     for finding in &mut findings {
         let path = Path::new(&finding.path)
             .strip_prefix(&root)
@@ -228,12 +233,12 @@ fn export(
 
 fn select_gaps(
     regions: &BTreeMap<(String, Span), usize>,
-    sources: &Path,
+    entry: &Path,
 ) -> Result<Vec<Finding>, Fault> {
     let mut ends: BTreeMap<&str, usize> = BTreeMap::new();
     let mut findings = Vec::new();
     for ((path, [line, column, ..]), _) in regions.iter().filter(|(_, count)| **count == 0) {
-        if Path::new(path) == sources.join("main.rs") {
+        if Path::new(path) == entry {
             continue;
         }
         if !ends.contains_key(path.as_str()) {

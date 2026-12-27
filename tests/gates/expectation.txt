@@ -1,4 +1,4 @@
-[ADAPTER] crates/harbor/application/Cargo.toml: reaches the adapter `harbor_infrastructure_store`, and only the `main` that composes a program may name one. Name the port instead, and let the program compose the adapter.
+[ADAPTER] crates/harbor/application/Cargo.toml: reaches the adapter `harbor_infrastructure_store`, and only the entry that composes a program may name one, the `main.rs` or the `lib.rs` of a cdylib. Name the port instead, and let the program compose the adapter.
 [COMMENT] .claude/hooks/ship.sh:2:1: a comment, and code must not contain comments.
 [COMMENT] crates/harbor/core/berth/src/lib.rs:13:1: a comment, and code must not contain comments. State it in a name or in the book of the crate.
 [COMMENT] crates/harbor/core/berth/src/lib.rs:14:1: a comment, and code must not contain comments. State it in a name or in the book of the crate.
@@ -103,15 +103,15 @@
 [SIGNATURE] crates/harbor/core/berth/src/lib.rs:22:47: the number `1f64` wears a type. Annotate the variable instead.
 [SIGNATURE] crates/harbor/core/berth/src/lib.rs:23:58: an `as` cast outside the body of a From or a TryFrom. Use From, Into or TryFrom.
 [SIGNATURE] crates/harbor/core/berth/src/lib.rs:87:51: an `as` cast outside the body of a From or a TryFrom. Use From, Into or TryFrom.
-[TEST] crates/harbor/command_line/src/main.rs:2:5: a decision inside a main. No test reaches a main, so nothing decides there: a main parses the command line, delegates, reports and sets the status.
-[TEST] crates/harbor/command_line/src/main.rs:3:5: a decision inside a main. No test reaches a main, so nothing decides there: a main parses the command line, delegates, reports and sets the status.
-[TEST] crates/harbor/command_line/src/main.rs:3:31: a decision inside a main. No test reaches a main, so nothing decides there: a main parses the command line, delegates, reports and sets the status.
-[TEST] crates/harbor/command_line/src/main.rs:4:5: a decision inside a main. No test reaches a main, so nothing decides there: a main parses the command line, delegates, reports and sets the status.
-[TEST] crates/harbor/command_line/src/main.rs:5:25: a decision inside a main. No test reaches a main, so nothing decides there: a main parses the command line, delegates, reports and sets the status.
-[TEST] crates/harbor/command_line/src/main.rs:6:5: a decision inside a main. No test reaches a main, so nothing decides there: a main parses the command line, delegates, reports and sets the status.
-[TEST] crates/harbor/command_line/src/main.rs:7:5: a decision inside a main. No test reaches a main, so nothing decides there: a main parses the command line, delegates, reports and sets the status.
-[TEST] crates/harbor/command_line/src/main.rs:8:5: a decision inside a main. No test reaches a main, so nothing decides there: a main parses the command line, delegates, reports and sets the status.
-[TEST] crates/harbor/command_line/src/main.rs:9:5: a decision inside a main. No test reaches a main, so nothing decides there: a main parses the command line, delegates, reports and sets the status.
+[TEST] crates/harbor/command_line/src/main.rs:2:5: a decision inside the entry of a program, the `main.rs` or the `lib.rs` of a cdylib. No test reaches it, so nothing decides there: it reads what the program was given, delegates, reports and sets the status.
+[TEST] crates/harbor/command_line/src/main.rs:3:5: a decision inside the entry of a program, the `main.rs` or the `lib.rs` of a cdylib. No test reaches it, so nothing decides there: it reads what the program was given, delegates, reports and sets the status.
+[TEST] crates/harbor/command_line/src/main.rs:3:31: a decision inside the entry of a program, the `main.rs` or the `lib.rs` of a cdylib. No test reaches it, so nothing decides there: it reads what the program was given, delegates, reports and sets the status.
+[TEST] crates/harbor/command_line/src/main.rs:4:5: a decision inside the entry of a program, the `main.rs` or the `lib.rs` of a cdylib. No test reaches it, so nothing decides there: it reads what the program was given, delegates, reports and sets the status.
+[TEST] crates/harbor/command_line/src/main.rs:5:25: a decision inside the entry of a program, the `main.rs` or the `lib.rs` of a cdylib. No test reaches it, so nothing decides there: it reads what the program was given, delegates, reports and sets the status.
+[TEST] crates/harbor/command_line/src/main.rs:6:5: a decision inside the entry of a program, the `main.rs` or the `lib.rs` of a cdylib. No test reaches it, so nothing decides there: it reads what the program was given, delegates, reports and sets the status.
+[TEST] crates/harbor/command_line/src/main.rs:7:5: a decision inside the entry of a program, the `main.rs` or the `lib.rs` of a cdylib. No test reaches it, so nothing decides there: it reads what the program was given, delegates, reports and sets the status.
+[TEST] crates/harbor/command_line/src/main.rs:8:5: a decision inside the entry of a program, the `main.rs` or the `lib.rs` of a cdylib. No test reaches it, so nothing decides there: it reads what the program was given, delegates, reports and sets the status.
+[TEST] crates/harbor/command_line/src/main.rs:9:5: a decision inside the entry of a program, the `main.rs` or the `lib.rs` of a cdylib. No test reaches it, so nothing decides there: it reads what the program was given, delegates, reports and sets the status.
 [TEST] crates/harbor/core/berth/src/lib.rs:95:22: a unit test starts no program. Its crate is not excluded by `package(=<crate>)` in the default filter of .config/nextest.toml.
 [TEST] crates/harbor/core/berth/src/lib.rs:96:24: a unit test touches no infrastructure, and this source names a library behind it.
 [TEST] crates/harbor/core/berth/tests/ship.rs: a test lives inline in the source it proves, and the directory `tests` contains only `tests/assets` and the suites a profile of .config/nextest.toml selects by `binary(~<suite>)`.

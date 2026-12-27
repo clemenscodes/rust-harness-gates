@@ -89,7 +89,12 @@ fn judge_source(tree: &Tree, source: &Source) -> Vec<Finding> {
     let owner = tree.crate_of(&source.path);
     let unit = owner.is_none_or(|item| !is_end_to_end(end_to_end, &item.name));
     let mut findings = Vec::new();
-    for rule in RULES.get_rule_from_lang(Path::new(&source.path), source.language) {
+    let entry = owner.and_then(|item| Some(format!("{}/src/{}", item.directory, item.entry?)));
+    let path = match entry.is_some_and(|entry| entry == source.path) {
+        true => Path::new(&source.path).with_file_name("main.rs"),
+        false => Path::new(&source.path).to_path_buf(),
+    };
+    for rule in RULES.get_rule_from_lang(&path, source.language) {
         let header = SCOPES.iter().find(|header| header.id == rule.id).expect("a header");
         if header.metadata.unit && !unit {
             continue;

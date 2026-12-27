@@ -1,0 +1,9 @@
+[workspace]
+members = [
+  "crates/harbor/infrastructure/chart/paper",
+  "crates/harbor/presentation/plugin",
+  "crates/harbor/presentation/shared",
+]
+
+[workspace.lints.rust]
+unsafe_code = "forbid"

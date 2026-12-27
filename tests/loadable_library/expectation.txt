@@ -1,0 +1,2 @@
+[ADAPTER] crates/harbor/presentation/shared/Cargo.toml: reaches the adapter `harbor_infrastructure_chart_paper`, and only the entry that composes a program may name one, the `main.rs` or the `lib.rs` of a cdylib. Name the port instead, and let the program compose the adapter.
+[TEST] crates/harbor/presentation/plugin/src/lib.rs:2:5: a decision inside the entry of a program, the `main.rs` or the `lib.rs` of a cdylib. No test reaches it, so nothing decides there: it reads what the program was given, delegates, reports and sets the status.
