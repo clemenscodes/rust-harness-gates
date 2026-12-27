@@ -2,4 +2,4 @@
 ubiquitous-language = ["crates"]
 
 [languages]
-rust = ["assert_eq", "cfg", "concat", "env", "include_bytes", "include_str", "test"]
+rust = ["any", "assert_eq", "cfg", "concat", "env", "feature", "include_bytes", "include_str", "test"]

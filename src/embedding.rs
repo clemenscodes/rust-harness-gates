@@ -16,6 +16,9 @@ static CRATE_FILE: LazyLock<Regex> = LazyLock::new(|| {
     ))
 });
 static TEXT: LazyLock<Regex> = LazyLock::new(|| pattern(r#""([^"]+)""#));
+static TEST_ATTRIBUTE: LazyLock<Regex> = LazyLock::new(|| {
+    pattern(r"^#\s*\[\s*(?:cfg\s*\(\s*test\s*\)|(?:\w+\s*::\s*)*\w*test\b)")
+});
 
 struct Embedding {
     path: String,
@@ -64,6 +67,12 @@ fn normalize(path: &Path) -> String {
     normal.display().to_string()
 }
 
+fn has_test_attribute(item: &Syntax<'_>) -> bool {
+    let siblings = std::iter::successors(item.prev(), Syntax::prev);
+    let mut attributes = siblings.take_while(|sibling| sibling.kind() == "attribute_item");
+    attributes.any(|attribute| TEST_ATTRIBUTE.is_match(&attribute.text()))
+}
+
 fn embedding(source: &Source, directory: &str, name: &Syntax<'_>) -> Option<Embedding> {
     let arguments = name.next().filter(|mark| mark.text() == "!")?.next()?.text().to_string();
     let path = match FILE.captures(&arguments) {
@@ -74,7 +83,8 @@ fn embedding(source: &Source, directory: &str, name: &Syntax<'_>) -> Option<Embe
     let start = name.start_pos();
     Some(Embedding {
         path: normalize(&path),
-        production: name.range().start < source.production_end && !source.path.starts_with(&tests),
+        production: !source.path.starts_with(&tests)
+            && !name.ancestors().any(|item| has_test_attribute(&item)),
         position: (start.line() + 1, start.column(name) + 1),
     })
 }
