@@ -13,6 +13,7 @@ always
 ancestors
 arch
 arg0
+ArgumentListTooLong
 as_c_str
 as_chunks
 as_flattened
@@ -71,6 +72,7 @@ Component
 Condvar
 connect
 connect_timeout
+ConnectionAborted
 ConnectionRefused
 ConnectionReset
 consume
@@ -89,6 +91,7 @@ current
 current_dir
 current_exe
 custom_flags
+Deadlock
 dealloc
 debug_assertions
 decode_utf16
@@ -97,6 +100,7 @@ dedup_by_key
 deprecated
 dev
 difference
+DirectoryNotEmpty
 Disconnected
 discriminant
 Div
@@ -120,6 +124,7 @@ escape_default
 ExactSizeIterator
 EXE_SUFFIX
 exec
+ExecutableFileBusy
 ExitStatus
 ExitStatusExt
 exp
@@ -184,6 +189,7 @@ into_values
 IntoFuture
 IntoInnerError
 InvalidData
+InvalidFilename
 InvalidInput
 ip
 IpAddr
@@ -218,6 +224,7 @@ is_superset
 is_symlink
 is_terminal
 is_unspecified
+IsADirectory
 isqrt
 IsTerminal
 JoinHandle
@@ -252,6 +259,8 @@ name
 NAN
 NEG_INFINITY
 net
+NetworkDown
+NetworkUnreachable
 never
 next_back
 next_power_of_two
@@ -262,10 +271,12 @@ NonZeroU16
 NonZeroU32
 NonZeroU64
 NonZeroUsize
+NotADirectory
 NotConnected
 NotFound
 notify_all
 notify_one
+NotSeekable
 now
 nth
 Occupied
@@ -275,6 +286,7 @@ offset_of
 OpenOptionsExt
 OsStrExt
 OsStringExt
+Other
 OutOfMemory
 OwnedFd
 panic_handler
@@ -324,6 +336,7 @@ repeat_n
 report
 reserve_exact
 resize
+ResourceBusy
 resume_unwind
 Reverse
 rfind
@@ -367,6 +380,7 @@ spawn_scoped
 split_off
 sqrt
 stack_size
+StaleNetworkFileHandle
 status
 stdout
 step_by
@@ -395,6 +409,7 @@ to_digit
 to_ipv6_mapped
 to_ne_bytes
 to_radians
+TooManyLinks
 total_cmp
 trailing_zeros
 transpose
@@ -442,4 +457,5 @@ wrapping_shr
 wrapping_sub
 write_all_at
 write_unaligned
+WriteZero
 zeroed
