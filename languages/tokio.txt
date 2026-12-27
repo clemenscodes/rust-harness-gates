@@ -18,6 +18,7 @@ blocking_send
 broadcast
 build
 Builder
+changed
 channel
 ChildStdout
 clear_ready
@@ -47,6 +48,8 @@ into_panic
 into_split
 into_std
 is_cancelled
+is_missing_context
+is_panic
 join
 JoinError
 JoinHandle
@@ -91,11 +94,13 @@ Runtime
 runtime
 select
 send
+send_if_modified
 send_replace
 send_to
 Sender
 SendError
 set_missed_tick_behavior
+set_nodelay
 SignalKind
 sleep
 sleep_until
@@ -123,8 +128,6 @@ UnixListener
 UnixStream
 wait_for
 watch
+WeakSender
 worker_threads
 yield_now
-set_nodelay
-is_missing_context
-is_panic

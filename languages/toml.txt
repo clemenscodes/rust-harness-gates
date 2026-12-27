@@ -10,7 +10,10 @@ DeValue
 Float
 Integer
 message
+ser
+span
 Spanned
 Table
+to_string_pretty
 toml
 Value

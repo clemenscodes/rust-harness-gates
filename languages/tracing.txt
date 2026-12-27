@@ -1,0 +1,4 @@
+info
+trace
+tracing
+warn
