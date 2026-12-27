@@ -1,0 +1,5 @@
+id: "harbor_infrastructure_socket"
+tags: [crate, infrastructure]
+tasks:
+  cargo/crate:
+    command: 'cargo nextest run --ignore-default-filter --locked --package $project'

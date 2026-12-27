@@ -1,0 +1,13 @@
+[workspace]
+members = [
+  "crates/harbor/infrastructure/clock",
+  "crates/harbor/infrastructure/device",
+  "crates/harbor/infrastructure/display",
+  "crates/harbor/infrastructure/journal",
+  "crates/harbor/infrastructure/socket",
+  "crates/harbor/infrastructure/store",
+  "crates/harbor/infrastructure/timer",
+]
+
+[workspace.lints.rust]
+unsafe_code = "forbid"

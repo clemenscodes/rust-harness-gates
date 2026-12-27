@@ -125,6 +125,11 @@ mod tests {
     }
 
     #[test]
+    fn an_end_to_end_crate_whose_task_runs_no_test_is_a_finding() {
+        judge_case("end_to_end");
+    }
+
+    #[test]
     fn a_java_project_reports_the_findings_of_its_names() {
         judge_case("java");
     }

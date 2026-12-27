@@ -1,0 +1,6 @@
+id: "harbor_infrastructure_display"
+tags: [crate, infrastructure]
+tasks:
+  cargo/crate:
+    env:
+      HOME: '$workspaceRoot/target/moon/home'

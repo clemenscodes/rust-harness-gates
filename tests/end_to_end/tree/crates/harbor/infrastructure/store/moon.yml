@@ -1,0 +1,5 @@
+id: "harbor_infrastructure_store"
+tags: [crate, infrastructure]
+workspace:
+  inheritedTasks:
+    exclude: ['cargo/crate']

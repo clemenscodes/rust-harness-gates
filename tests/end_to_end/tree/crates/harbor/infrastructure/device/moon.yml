@@ -1,0 +1,5 @@
+id: "harbor_infrastructure_device"
+tags: [crate, infrastructure]
+tasks:
+  cargo/crate:
+    command: 'cargo nextest run --locked --package $project'

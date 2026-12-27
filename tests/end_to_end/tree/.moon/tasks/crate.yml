@@ -1,0 +1,3 @@
+tasks:
+  cargo/crate:
+    command: 'cargo nextest run --package $project --no-tests=warn'

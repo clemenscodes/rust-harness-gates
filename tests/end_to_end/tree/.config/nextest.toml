@@ -1,0 +1,11 @@
+[profile.default]
+default-filter = """
+not (
+  package(=harbor_infrastructure_clock)
+  | package(=harbor_infrastructure_display)
+  | package(=harbor_infrastructure_device)
+  | package(=harbor_infrastructure_journal)
+  | package(=harbor_infrastructure_socket)
+  | package(=harbor_infrastructure_store)
+)
+"""
