@@ -22,9 +22,10 @@ that searches the whole source the sources it cannot match, and never changes a 
 
 ## The gates in `src`
 
-What compares several files is no pattern, so it is code: the vocabulary and its unused terms, verbs,
-the layers, the adapters, the graph of the crates, siblings, double exports, the books, the pipeline,
-the outputs of the flake, the coverage and the message of a commit.
+What compares several files is no pattern, so it is code: the vocabulary and its unused terms,
+verbs, the layers, the adapters, the graph of the crates, the files a source embeds, siblings,
+double exports, the books, the pipeline, the outputs of the flake, the coverage and the message of a
+commit.
 
 ## The program
 

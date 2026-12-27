@@ -1,0 +1,2 @@
+[profile.suite]
+default-filter = "binary(~suite)"

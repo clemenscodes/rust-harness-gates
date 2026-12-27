@@ -1,6 +1,7 @@
 mod book;
 mod commit;
 mod coverage;
+mod embedding;
 mod finding;
 mod graph;
 mod interface;
@@ -82,6 +83,7 @@ fn judge(tree: &Tree) -> Result<Vec<Finding>, Fault> {
     findings.extend(book::judge(tree)?);
     findings.extend(graph::judge(tree));
     findings.extend(layer::judge(tree)?);
+    findings.extend(embedding::judge(tree));
     findings.extend(sibling::judge(tree));
     findings.extend(outputs::judge(tree)?);
     findings.extend(interface::judge(tree));
@@ -132,6 +134,11 @@ mod tests {
     #[test]
     fn a_library_a_foreign_program_loads_is_a_program_and_decides_nothing() {
         judge_case("loadable_library");
+    }
+
+    #[test]
+    fn an_embedded_file_the_build_of_nix_does_not_see_is_a_finding() {
+        judge_case("embedding");
     }
 
     #[test]
