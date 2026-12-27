@@ -1,0 +1,9 @@
+arboard
+Clipboard
+ClipboardNotSupported
+ClipboardOccupied
+ContentNotAvailable
+Error
+get_text
+new
+set_text

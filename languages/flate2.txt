@@ -10,3 +10,5 @@ GzEncoder
 read
 try_finish
 write
+ZlibDecoder
+ZlibEncoder

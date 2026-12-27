@@ -9,6 +9,7 @@ ApplicationData
 assertion
 builder_with_provider
 CertificateDer
+CertificateError
 CertifiedKey
 Chacha20Poly1305
 choose_scheme
@@ -19,6 +20,8 @@ client
 ClientConfig
 ClientConnection
 ClientHello
+Codec
+codec
 common
 complete
 complete_io
@@ -76,8 +79,11 @@ Hmac
 HmacAlgorithm
 InboundOpaqueMessage
 InboundPlainMessage
+init
+internal
 into_plain_message_range
 into_tls13_unpadded_message
+InvalidCertificate
 InvalidDnsNameError
 InvalidKeyShare
 InvalidSignature
@@ -98,6 +104,7 @@ make_tls13_aad
 mapping
 MessageDecrypter
 MessageEncrypter
+msgs
 name
 NamedGroup
 Nonce
@@ -127,7 +134,9 @@ ProtocolVersion
 pub_key
 public_key_alg_id
 quic
+read
 read_tls
+Reader
 reader
 resolve
 ResolvesServerCert
@@ -193,6 +202,7 @@ to_array
 typ
 UnixTime
 Unknown
+UnknownIssuer
 UnsupportedOperationError
 usable_for_version
 verify_server_cert

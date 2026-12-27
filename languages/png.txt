@@ -1,0 +1,17 @@
+BitDepth
+ColorType
+Decoder
+Eight
+Encoder
+finish
+LimitsExceeded
+next_frame
+output_buffer_size
+png
+read_info
+Rgba
+set_color
+set_depth
+write_header
+write_image_data
+Writer

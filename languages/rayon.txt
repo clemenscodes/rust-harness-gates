@@ -1,0 +1,17 @@
+build
+flat_map_iter
+IndexedParallelIterator
+install
+into_par_iter
+IntoParallelIterator
+IntoParallelRefIterator
+par_chunks_mut
+par_iter
+par_sort
+par_sort_by
+par_sort_by_key
+par_sort_unstable
+ParallelIterator
+ParallelSliceMut
+rayon
+ThreadPoolBuilder
