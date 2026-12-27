@@ -4,6 +4,7 @@ use crate::setting::Setting;
 use crate::source::Source;
 use ignore::WalkBuilder;
 use rayon::prelude::*;
+use std::collections::HashMap;
 use std::fs;
 use std::path::{Path, PathBuf};
 
@@ -20,6 +21,17 @@ pub struct Tree {
     pub crates: Vec<Crate>,
     pub foreign_crates: Vec<Crate>,
     pub java_projects: Vec<JavaProject>,
+    crate_positions: HashMap<String, usize>,
+    foreign_positions: HashMap<String, usize>,
+    source_positions: HashMap<String, Vec<usize>>,
+}
+
+fn index<'item>(names: impl Iterator<Item = &'item String>) -> HashMap<String, usize> {
+    let mut positions = HashMap::new();
+    for (position, name) in names.enumerate() {
+        positions.entry(name.clone()).or_insert(position);
+    }
+    positions
 }
 
 impl Tree {
@@ -51,8 +63,20 @@ impl Tree {
         };
         let java_projects = JavaProject::try_read(&files)?;
         let sources = files.par_iter().filter_map(Source::parse).collect();
-        let root = root.to_path_buf();
-        Ok(Self { root, setting, files, sources, crates, foreign_crates, java_projects })
+        let mut tree = Self {
+            root: root.to_path_buf(),
+            setting,
+            files,
+            sources,
+            crate_positions: index(crates.iter().map(|item| &item.directory)),
+            foreign_positions: index(foreign_crates.iter().map(|item| &item.name)),
+            source_positions: HashMap::new(),
+            crates,
+            foreign_crates,
+            java_projects,
+        };
+        tree.source_positions = tree.group_sources();
+        Ok(tree)
     }
 
     pub fn text(&self, path: &str) -> Option<&str> {
@@ -62,23 +86,33 @@ impl Tree {
 
     pub fn target_of(&self, dependency: &Dependency) -> Option<&Crate> {
         match &dependency.directory {
-            Some(directory) => self.crates.iter().find(|item| item.directory == *directory),
-            None => self.foreign_crates.iter().find(|item| item.name == dependency.name),
+            Some(directory) => self.crates.get(*self.crate_positions.get(directory)?),
+            None => self.foreign_crates.get(*self.foreign_positions.get(&dependency.name)?),
         }
     }
 
     pub fn crate_of(&self, path: &str) -> Option<&Crate> {
-        let holds = |item: &&Crate| Path::new(path).starts_with(&item.directory);
-        self.crates.iter().filter(holds).max_by_key(|item| item.directory.len())
+        let mut directories = Path::new(path).ancestors().filter_map(Path::to_str);
+        let position = directories.find_map(|directory| self.crate_positions.get(directory))?;
+        self.crates.get(*position)
+    }
+
+    fn group_sources(&self) -> HashMap<String, Vec<usize>> {
+        let mut groups: HashMap<String, Vec<usize>> = HashMap::new();
+        for (position, source) in self.sources.iter().enumerate() {
+            if let Some(owner) = self
+                .crate_of(&source.path)
+                .filter(|_| source.path.ends_with(".rs"))
+            {
+                groups.entry(owner.directory.clone()).or_default().push(position);
+            }
+        }
+        groups
     }
 
     pub fn sources_of(&self, item: &Crate) -> impl Iterator<Item = &Source> {
-        self.sources.iter().filter(move |source| {
-            source.path.ends_with(".rs")
-                && self
-                    .crate_of(&source.path)
-                    .is_some_and(|owner| owner.directory == item.directory)
-        })
+        let positions = self.source_positions.get(&item.directory).into_iter().flatten();
+        positions.map(|position| &self.sources[*position])
     }
 
     pub fn java_sources(&self, project: &JavaProject) -> impl Iterator<Item = &Source> {

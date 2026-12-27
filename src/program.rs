@@ -1,5 +1,6 @@
 use crate::finding::{Fault, Finding};
 use crate::tree::{File, Tree};
+use rayon::prelude::*;
 use regex::Regex;
 use serde::Deserialize;
 use std::path::Path;
@@ -44,20 +45,36 @@ pub fn judge(tree: &Tree) -> Result<Vec<Finding>, Fault> {
     for program in &commands.command {
         let selected = select(tree, program);
         if program.directories {
-            for file in selected {
+            let directories = selected.par_iter().map(|file| {
                 let directory = Path::new(&file.path).parent().unwrap_or(Path::new("."));
-                findings.extend(run(tree, program, &[&directory.display().to_string()])?);
+                run(tree, program, &[&directory.display().to_string()])
+            });
+            for report in directories.collect::<Result<Vec<_>, Fault>>()? {
+                findings.extend(report.map(Report::print));
             }
         } else if !selected.is_empty() || (program.files.is_none() && program.shebang.is_none()) {
             let paths: Vec<&str> = selected.iter().map(|file| file.path.as_str()).collect();
-            findings.extend(run(tree, program, &paths)?);
+            findings.extend(run(tree, program, &paths)?.map(Report::print));
         }
     }
     Ok(findings)
 }
 
-fn run(tree: &Tree, program: &Program, paths: &[&str]) -> Result<Option<Finding>, Fault> {
-    let scratch = env::temp_dir().join(format!("gates-{}", process::id()));
+struct Report {
+    text: String,
+    finding: Finding,
+}
+
+impl Report {
+    fn print(self) -> Finding {
+        print!("{}", self.text);
+        self.finding
+    }
+}
+
+fn run(tree: &Tree, program: &Program, paths: &[&str]) -> Result<Option<Report>, Fault> {
+    let name = paths.first().unwrap_or(&".").replace('/', "-");
+    let scratch = env::temp_dir().join(format!("gates-{}-{name}", process::id()));
     let words = program.words.iter().map(|word| match word.as_str() {
         SCRATCH => scratch.display().to_string(),
         _ => word.clone(),
@@ -75,8 +92,8 @@ fn run(tree: &Tree, program: &Program, paths: &[&str]) -> Result<Option<Finding>
     if output.status.success() && !refused {
         return Ok(None);
     }
-    print!("{text}");
     let path = if program.directories { paths[0] } else { "." };
     let message = format!("`{}` reports what is printed above.", program.words.join(" "));
-    Ok(Some(Finding::of(&program.gate, path, message)))
+    let finding = Finding::of(&program.gate, path, message);
+    Ok(Some(Report { text: text.into_owned(), finding }))
 }
