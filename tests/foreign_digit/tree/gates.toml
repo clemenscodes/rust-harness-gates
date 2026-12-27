@@ -1,2 +1,5 @@
 [admissions]
 ubiquitous-language = ["crates"]
+
+[languages]
+evdev = ["evdev", "KEY_0", "KEY_1"]

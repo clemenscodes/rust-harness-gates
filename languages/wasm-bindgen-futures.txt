@@ -1,3 +1,0 @@
-JsFuture
-spawn_local
-wasm_bindgen_futures

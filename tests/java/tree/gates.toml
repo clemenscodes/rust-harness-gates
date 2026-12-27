@@ -1,0 +1,12 @@
+[languages]
+ghidra = ["Function", "generic", "jar", "ResourceFile"]
+gson = ["com", "fromJson", "google", "Gson", "gson"]
+java = ["append", "get", "Override", "String", "toString"]
+log4j = ["apache", "config", "Configurator", "core", "log4j", "logging", "org", "reconfigure"]
+
+[libraries]
+"com.google.gson" = "gson"
+generic = "ghidra"
+ghidra = "ghidra"
+"org.apache.logging.log4j" = "log4j"
+utilities = "ghidra"

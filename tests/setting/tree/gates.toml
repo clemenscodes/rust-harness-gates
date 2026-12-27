@@ -4,8 +4,12 @@ texts = ["grab"]
 [admissions]
 unsafe-code = ["crates/counter/core"]
 
-[languages]
-gauge = ["gauge", "open_gauge"]
-
 [foreign_names]
 "configuration/merge.conf" = ["keepBackup", '"places"', "env_keep"]
+
+[languages]
+gauge = ["gauge", "open_gauge"]
+rust = [
+  "Any", "cfg", "feature", "new", "of", "Ok", "Option", "parse", "process", "static", "std", "test",
+  "trim", "Write", "write",
+]

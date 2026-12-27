@@ -87,6 +87,7 @@
 [PARTICIPLE] crates/harbor/core/berth/vocabulary.toml:1:1: `Mooring` has a participle as its head, its last word. A term names a thing. If the head really is a noun, the owner adds it to `nouns` in gates/setting.toml.
 [PIPELINE] moon.yml: the gates read `.claude` and the task `nix/build/gates` does not list it, so moon answers from a cache that never saw the change.
 [PIPELINE] moon.yml: the gates read `README.md` and the task `nix/build/gates` does not list it, so moon answers from a cache that never saw the change.
+[PIPELINE] moon.yml: the gates read `gates.toml` and the task `nix/build/gates` does not list it, so moon answers from a cache that never saw the change.
 [PIPELINE] moon.yml: the gates read `nix` and the task `nix/build/gates` does not list it, so moon answers from a cache that never saw the change.
 [PIPELINE] moon.yml: the task `nix/build/gates` is not in `ci`, so `ci` never reaches it.
 [SIBLING] crates/harbor/core/berth/src/lib.rs:1: `rope_first`, `rope_last` share the word `rope` and miss the parent it names; make them `rope/...`.

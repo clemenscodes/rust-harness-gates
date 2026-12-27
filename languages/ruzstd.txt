@@ -1,7 +1,0 @@
-compress_to_vec
-CompressionLevel
-decoding
-encoding
-Fastest
-ruzstd
-StreamingDecoder

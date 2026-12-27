@@ -1,2 +1,6 @@
 [admissions]
 ubiquitous-language = ["crates"]
+
+[languages]
+naga = ["naga", "parse_str", "wgsl"]
+std = ["front"]

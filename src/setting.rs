@@ -13,6 +13,7 @@ pub struct Setting {
     pub texts: Vec<String>,
     pub foreign_names: BTreeMap<String, Vec<String>>,
     pub languages: BTreeMap<String, Vec<String>>,
+    pub libraries: BTreeMap<String, String>,
     admissions: BTreeMap<String, Vec<String>>,
 }
 

@@ -1,0 +1,7 @@
+[languages]
+rust = [
+  "Add", "all", "cfg", "collections", "core", "first", "fmt", "Fn", "From", "get", "io", "last",
+  "new", "of", "Ok", "ops", "Output", "process", "Result", "self", "Some", "std", "Take", "take",
+  "test", "unwrap_or", "with",
+]
+std = ["bind", "Component", "Future", "load", "print", "TcpListener"]

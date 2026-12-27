@@ -1,2 +1,5 @@
 [admissions]
 ubiquitous-language = ["crates"]
+
+[languages]
+rust = ["assert_eq", "cfg", "concat", "env", "include_bytes", "include_str", "test"]

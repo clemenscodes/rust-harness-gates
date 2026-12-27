@@ -1,2 +1,0 @@
-ash_window
-create_surface

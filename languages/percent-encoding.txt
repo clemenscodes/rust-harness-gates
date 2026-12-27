@@ -1,5 +1,0 @@
-AsciiSet
-NON_ALPHANUMERIC
-percent_encoding
-remove
-utf8_percent_encode

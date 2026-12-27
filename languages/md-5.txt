@@ -1,4 +1,0 @@
-Digest
-Md5
-digest
-md5

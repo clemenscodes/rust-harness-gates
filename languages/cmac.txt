@@ -1,9 +1,0 @@
-chain_update
-Cmac
-cmac
-finalize
-into_bytes
-Mac
-new_from_slice
-update
-verify_slice

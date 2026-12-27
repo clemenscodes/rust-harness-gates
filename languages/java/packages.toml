@@ -1,7 +1,0 @@
-"com.google.gson" = "gson"
-generic = "ghidra"
-ghidra = "ghidra"
-java = "java"
-javax = "java"
-"org.apache.logging.log4j" = "log4j"
-utilities = "ghidra"

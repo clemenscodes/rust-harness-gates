@@ -1,2 +1,0 @@
-lalrpop
-process_src

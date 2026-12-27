@@ -1,2 +1,6 @@
 [admissions]
 ubiquitous-language = ["crates"]
+
+[languages]
+rust = ["cfg", "From", "self"]
+std = ["target_os"]

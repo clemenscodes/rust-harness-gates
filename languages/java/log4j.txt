@@ -1,7 +1,0 @@
-apache
-config
-Configurator
-log4j
-logging
-org
-reconfigure

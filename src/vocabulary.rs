@@ -1,17 +1,11 @@
 use crate::finding::{Fault, Finding};
 use crate::graph::{Crate, JavaProject};
+use crate::setting::Setting;
 use crate::source::{Name, Source, Syntax};
 use crate::tree::Tree;
-use include_dir::{Dir, include_dir};
 use rayon::prelude::*;
 use std::collections::{BTreeMap, BTreeSet};
-use std::sync::LazyLock;
 
-static LANGUAGES: Dir<'_> = include_dir!("$CARGO_MANIFEST_DIR/languages");
-static JAVA_PACKAGES: LazyLock<BTreeMap<String, String>> = LazyLock::new(|| {
-    let file = LANGUAGES.get_file("java/packages.toml").expect("the languages of packages of Java");
-    toml::from_str(file.contents_utf8().expect("a text")).expect("languages/java/packages.toml")
-});
 const JAVA_STANDARD_LIBRARY: &str = "java";
 const RUST_WORDS: [&str; 2] = ["try", "type"];
 const TEST_WORDS: [&str; 5] = ["tests", "fixture", "helper", "factory", "expectation"];
@@ -65,31 +59,20 @@ struct Language {
 
 impl Language {
     fn insert_foreign(&mut self, name: &str, tree: &Tree) {
-        self.insert_names(&format!("{name}.txt"), name, tree);
-    }
-
-    fn insert_java(&mut self, name: &str, tree: &Tree) {
-        self.insert_names(&format!("java/{name}.txt"), name, tree);
-    }
-
-    fn insert_names(&mut self, path: &str, name: &str, tree: &Tree) {
-        if let Some(file) = LANGUAGES.get_file(path) {
-            self.names.extend(file.contents_utf8().unwrap_or_default().lines().map(lower_words));
-        }
-        let own = tree.setting.languages.get(name).into_iter().flatten();
-        self.names.extend(own.map(|name| lower_words(name)));
+        let names = tree.setting.languages.get(name).into_iter().flatten();
+        self.names.extend(names.map(|name| lower_words(name)));
     }
 
     fn insert_java_imports(&mut self, sources: &[&Source], tree: &Tree) {
         let imports = sources.iter().flat_map(|source| java_imports(source));
-        for language in imports.filter_map(|import| import_library(&import)) {
-            self.insert_java(language, tree);
+        for language in imports.filter_map(|import| import_library(&import, &tree.setting)) {
+            self.insert_foreign(language, tree);
         }
     }
 
     fn java_production(project: &JavaProject, sources: &[&Source], tree: &Tree) -> Self {
         let mut language = Self::default();
-        language.insert_java(JAVA_STANDARD_LIBRARY, tree);
+        language.insert_foreign(JAVA_STANDARD_LIBRARY, tree);
         language.spellings.extend(project.terms.keys().map(|term| lower_words(term)));
         language.insert_java_imports(sources, tree);
         language
@@ -275,8 +258,8 @@ fn java_imports(source: &Source) -> Vec<String> {
     paths.map(|path| path.text().to_string()).collect()
 }
 
-fn import_library(import: &str) -> Option<&'static str> {
-    let packages = JAVA_PACKAGES.iter().filter(|(package, _)| {
+fn import_library<'setting>(import: &str, setting: &'setting Setting) -> Option<&'setting str> {
+    let packages = setting.libraries.iter().filter(|(package, _)| {
         import.strip_prefix(package.as_str()).is_some_and(|suffix| suffix.starts_with('.'))
     });
     let package = packages.max_by_key(|(package, _)| package.len());

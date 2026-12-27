@@ -1,3 +1,0 @@
-Digest
-Sha1
-sha1

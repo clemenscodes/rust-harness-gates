@@ -1,4 +1,0 @@
-atomic_waker
-AtomicWaker
-register
-wake

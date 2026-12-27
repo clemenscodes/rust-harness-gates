@@ -1,9 +1,0 @@
-gdk
-glib
-gtk
-init
-resolution
-Screen
-set_prgname
-set_program_class
-set_resolution

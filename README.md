@@ -11,9 +11,6 @@ copy of a gate.
 | `rules/*.yml` | The rules of the syntax of Rust, Nix, shell and Python, as [ast-grep](https://ast-grep.github.io) reads them. The name of the file is the gate. |
 | `words.toml` | The words no text and no name may contain, by the kind of the name and the position of the word. |
 | `layers.toml` | The layers, from the innermost to the outermost. |
-| `languages/*.txt` | The names foreign crates and the standard library declare. |
-| `languages/java/*.txt` | The names the libraries of Java declare: `java` the standard library, `ghidra`, `gson` and `log4j`. |
-| `languages/java/packages.toml` | The library of Java each package belongs to, such as `"com.google.gson" = "gson"`. |
 | `commands.toml` | The foreign programs that judge the tree: `nixfmt`, `statix`, `deadnix`, `shellcheck`, `rustfmt` and `mdbook`. |
 
 A rule applies to production code. `metadata.tests: true` applies it to tests too, and
@@ -91,12 +88,11 @@ the segments of the `package` and of every `import` included, may also be a name
 project speaks. The name of a method behind `@Override` and the name of a constructor are uses, since
 another type dictates them. `var` is no identifier.
 
-A project speaks its own terms, the standard library of Java, and every library an `import` of the
-project names. The library of an import is the value of the longest key of
-`languages/java/packages.toml` that is a package above the import, so
-`ghidra.program.model.listing.Function` belongs to `ghidra`, and an import no key reaches brings no
-library. A name enters a list of `languages/java` only where its library declares it, as a package, a
-class or a member that `javap` prints from the classes of the library.
+A project speaks its own terms, the names `[languages]` of `gates.toml` lists under `java`, the
+standard library, and those of every library an `import` of the project names. The library of an import
+is the value of the longest key of `[libraries]` that is a package above the import, so with
+`ghidra = "ghidra"` the import `ghidra.program.model.listing.Function` belongs to `ghidra`, and an
+import no key reaches brings no library.
 
 `unused-term`, `participle`, `ubiquitous-language` and the rules of `word` for names judge a project
 of Java as they judge a crate. The gates of the syntax of Rust, `verb` and the gates of the graph do
@@ -104,7 +100,7 @@ not apply to it.
 
 ### The setting of a repository
 
-`gates.toml` at the root is optional and contains what only this repository needs:
+`gates.toml` at the root contains the names this repository uses and what its owner admits:
 
 ```toml
 nouns = ["posting"]
@@ -117,14 +113,24 @@ unsafe-code = ["crates/platform/wrapper"]
 "packages/git/configuration" = ["keepBackup"]
 
 [languages]
+rust = ["Vec", "push"]
+std = ["TcpListener", "bind"]
 wgpu = ["Device", "create_buffer"]
+
+[libraries]
+"com.google.gson" = "gson"
 ```
+
+This repository contains no names of any project, of a foreign crate or of a standard library. Each
+project lists the names it uses in `[languages]` of its own `gates.toml`: `rust` and `std` for the
+language and its standard library, which every crate speaks, and one key for every dependency as
+`Cargo.toml` writes it, which counts for every crate that depends on it directly.
 
 `nouns` ends the complaint about a noun in `-ing` or `-ed`, `texts` refuses more
 words in every text, `admissions` names the paths a gate does not judge, `foreign_names` lists for
-one file the exact names another program reads, although they contain a refused word, and `languages`
-adds the names of a foreign crate or of a library of Java. `gates coverage` reads `admissions` as
-well: `coverage` lists the code no test can reach, such as the code that opens a real device.
+one file the exact names another program reads, although they contain a refused word, and `libraries`
+names the library of a package of Java. `gates coverage` reads `admissions` as well: `coverage` lists
+the code no test can reach, such as the code that opens a real device.
 
 A file under `tests/<suite>` of a crate is admitted where a profile of `.config/nextest.toml` selects
 the suite by `binary(~<suite>)`. A crate that leaves a task of the flake out through

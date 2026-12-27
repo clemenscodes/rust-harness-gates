@@ -1,2 +1,0 @@
-base_path
-dioxus_cli_config

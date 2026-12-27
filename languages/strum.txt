@@ -1,3 +1,0 @@
-strum
-VariantArray
-VARIANTS
