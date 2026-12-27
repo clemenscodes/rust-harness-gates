@@ -56,7 +56,7 @@ name = "gates"
 path = "src/main.rs"
 
 [dependencies]
-rust_harness_gates = { git = "ssh://git@github.com/clemenscodes/rust-harness-gates" }
+rust_harness_gates = { git = "https://github.com/clemenscodes/rust-harness-gates" }
 ```
 
 `gates/src/main.rs` calls it:
@@ -67,13 +67,7 @@ fn main() -> std::process::ExitCode {
 }
 ```
 
-`Cargo.lock` pins the commit. `cargo update --package rust_harness_gates` moves it. The repository is
-private, so `.cargo/config.toml` lets Cargo fetch it through `git` and its ssh agent:
-
-```toml
-[net]
-git-fetch-with-cli = true
-```
+`Cargo.lock` pins the commit. `cargo update --package rust_harness_gates` moves it.
 
 ### The vocabulary of a crate
 
