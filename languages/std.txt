@@ -407,3 +407,6 @@ log2
 NonZeroI32
 trailing_zeros
 wrapping_neg
+decode_utf16
+DecodeUtf16Error
+HostUnreachable
