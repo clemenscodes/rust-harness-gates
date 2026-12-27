@@ -126,3 +126,5 @@ watch
 worker_threads
 yield_now
 set_nodelay
+is_missing_context
+is_panic

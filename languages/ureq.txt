@@ -46,3 +46,12 @@ http_status_as_error
 new_with_config
 read_to_vec
 with_config
+BadUri
+ConnectProxyFailed
+HostNotFound
+LargeResponseHeader
+Pem
+RedirectFailed
+Rustls
+Tls
+TlsRequired
