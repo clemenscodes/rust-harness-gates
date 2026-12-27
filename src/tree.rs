@@ -57,7 +57,8 @@ impl Tree {
             }
         }
         let crates = Crate::read(&files)?;
-        let foreign_crates = match files.iter().any(|file| file.path == "Cargo.lock") {
+        let locked = files.iter().any(|file| file.path == "Cargo.lock");
+        let foreign_crates = match locked && !crates.is_empty() {
             true => Crate::read_foreign(root)?,
             false => Vec::new(),
         };

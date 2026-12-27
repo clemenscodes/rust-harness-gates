@@ -147,6 +147,16 @@ mod tests {
     }
 
     #[test]
+    fn a_workspace_without_a_crate_has_no_finding() {
+        judge_case("workspace");
+    }
+
+    #[test]
+    fn a_build_script_speaks_the_names_of_its_dependencies() {
+        judge_case("build_dependency");
+    }
+
+    #[test]
     fn a_java_project_reports_the_findings_of_its_names() {
         judge_case("java");
     }

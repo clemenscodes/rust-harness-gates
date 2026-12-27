@@ -15,6 +15,8 @@ struct Manifest {
     dependencies: toml::Table,
     #[serde(rename = "dev-dependencies")]
     development_dependencies: toml::Table,
+    #[serde(rename = "build-dependencies")]
+    build_dependencies: toml::Table,
     target: BTreeMap<String, Manifest>,
     features: BTreeMap<String, Vec<String>>,
     lints: toml::Table,
@@ -135,7 +137,11 @@ impl Manifest {
     }
 
     fn dependencies(&self, workspace: &Workspace, directory: &str) -> Vec<Dependency> {
-        let tables = [(false, &self.dependencies), (true, &self.development_dependencies)];
+        let tables = [
+            (false, &self.dependencies),
+            (false, &self.build_dependencies),
+            (true, &self.development_dependencies),
+        ];
         let mut dependencies = Vec::new();
         for (development, table) in tables {
             for (name, entry) in table {
