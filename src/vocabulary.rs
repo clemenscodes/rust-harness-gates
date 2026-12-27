@@ -126,8 +126,7 @@ impl Language {
         let mut language = production.clone();
         language.spellings.extend(TEST_WORDS.map(lower_words));
         language.insert_dependencies(item, true, tree);
-        let names = std::mem::take(&mut language.names);
-        language.spellings.extend(names);
+        language.spellings.extend(language.names.iter().cloned());
         language
     }
 
@@ -158,7 +157,9 @@ impl Language {
     }
 
     fn admits(&self, words: &[String], declaration: bool) -> bool {
-        self.spelled(words).is_some() || (!declaration && self.names.contains(words))
+        let alphabetic = words.iter().all(|word| word.starts_with(char::is_alphabetic));
+        let foreign = !declaration && self.names.contains(words);
+        foreign || (alphabetic && self.spelled(words).is_some())
     }
 }
 
@@ -180,13 +181,11 @@ impl Verdict {
         let names = declarations.chain(source.uses.iter().map(|name| (name, false)));
         for (name, declaration) in names.filter(|(name, _)| !exempt(name)) {
             let words = lower_words(&name.text);
-            let valid = name.text.is_ascii()
-                && words.iter().all(|word| word.starts_with(char::is_alphabetic));
             let admitted = match name.production {
                 true => languages.production.admits(&words, declaration),
                 false => languages.tests.admits(&words, declaration),
             };
-            if !valid || !admitted {
+            if !name.text.is_ascii() || !admitted {
                 let message = format!(
                     "`{}` is not made of words of this {}'s vocabulary.",
                     name.text, languages.owner

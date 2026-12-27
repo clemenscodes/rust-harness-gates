@@ -142,6 +142,11 @@ mod tests {
     }
 
     #[test]
+    fn a_digit_is_a_word_of_a_foreign_name_and_of_no_name_of_the_tree() {
+        judge_case("foreign_digit");
+    }
+
+    #[test]
     fn a_java_project_reports_the_findings_of_its_names() {
         judge_case("java");
     }

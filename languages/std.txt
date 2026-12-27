@@ -90,6 +90,7 @@ current_dir
 current_exe
 custom_flags
 dealloc
+debug_assertions
 decode_utf16
 DecodeUtf16Error
 dedup_by_key
@@ -240,6 +241,7 @@ mode
 modified
 mpsc
 mtime
+mul_f64
 Mutex
 MutexGuard
 name

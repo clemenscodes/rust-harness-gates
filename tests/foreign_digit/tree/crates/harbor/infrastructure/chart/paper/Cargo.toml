@@ -1,0 +1,5 @@
+[package]
+name = "harbor_infrastructure_chart_paper"
+
+[dependencies]
+evdev = "=0.13.2"
