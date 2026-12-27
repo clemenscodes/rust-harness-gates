@@ -8,3 +8,4 @@ KeyInit
 Mac
 new_from_slice
 update
+EagerHash

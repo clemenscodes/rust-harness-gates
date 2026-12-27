@@ -20,7 +20,7 @@ unsafe_code = "forbid"
 [dependencies]
 ast-grep-config = "0.51"
 ast-grep-core = "0.51"
-ast-grep-language = { version = "0.51", default-features = false, features = ["tree-sitter-bash", "tree-sitter-nix", "tree-sitter-python", "tree-sitter-rust"] }
+ast-grep-language = { version = "0.51", default-features = false, features = ["tree-sitter-bash", "tree-sitter-java", "tree-sitter-nix", "tree-sitter-python", "tree-sitter-rust"] }
 ignore = "0.4"
 include_dir = "0.7"
 rayon = "1"

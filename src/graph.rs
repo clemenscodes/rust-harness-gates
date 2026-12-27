@@ -68,6 +68,11 @@ pub struct Crate {
     pub program: bool,
 }
 
+pub struct JavaProject {
+    pub directory: String,
+    pub terms: BTreeMap<String, String>,
+}
+
 #[derive(Deserialize)]
 struct Metadata {
     packages: Vec<ForeignPackage>,
@@ -240,6 +245,30 @@ impl Crate {
             }
         }
         scopes
+    }
+}
+
+impl JavaProject {
+    pub fn try_read(files: &[File]) -> Result<Vec<Self>, Fault> {
+        let mut projects = Vec::new();
+        for file in files.iter().filter(|file| !file.path.starts_with("crates/")) {
+            let Some(directory) = file.path.strip_suffix("/vocabulary.toml") else {
+                continue;
+            };
+            let is_java_source = |source: &File| {
+                source.path.ends_with(".java") && Path::new(&source.path).starts_with(directory)
+            };
+            if files.iter().any(is_java_source) {
+                let terms = toml::from_str(&file.text)
+                    .map_err(|error| Fault::at(&file.path)(&error))?;
+                projects.push(Self { directory: directory.to_string(), terms });
+            }
+        }
+        Ok(projects)
+    }
+
+    pub fn vocabulary_path(&self) -> String {
+        format!("{}/vocabulary.toml", self.directory)
     }
 }
 

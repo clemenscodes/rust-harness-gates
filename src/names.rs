@@ -179,15 +179,24 @@ pub fn judge(tree: &Tree) -> Result<Vec<Finding>, Fault> {
             production: true,
         };
         findings.extend(judge_name(&manifest, &package, nouns));
-        for term in item.terms.keys() {
-            let term = Name {
-                kind: "term".into(),
-                text: term.clone(),
-                position: (1, 1),
-                production: true,
-            };
-            findings.extend(judge_name(&item.vocabulary_path(), &term, nouns));
-        }
+        findings.extend(judge_terms(&item.vocabulary_path(), item.terms.keys(), nouns));
+    }
+    for project in &tree.java_projects {
+        findings.extend(judge_terms(&project.vocabulary_path(), project.terms.keys(), nouns));
     }
     Ok(findings)
+}
+
+fn judge_terms<'term>(
+    path: &str,
+    terms: impl Iterator<Item = &'term String>,
+    nouns: &[String],
+) -> Vec<Finding> {
+    let names = terms.map(|term| Name {
+        kind: "term".into(),
+        text: term.clone(),
+        position: (1, 1),
+        production: true,
+    });
+    names.filter_map(|term| judge_name(path, &term, nouns)).collect()
 }

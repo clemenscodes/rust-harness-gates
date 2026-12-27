@@ -52,3 +52,10 @@ StreamExt
 try_send
 TryFutureExt
 unfold
+buffered
+buffer_unordered
+join_all
+poll_next
+select
+try_collect
+TryStreamExt

@@ -33,3 +33,12 @@ VariantAccess
 visit_enum
 visit_str
 Visitor
+alias
+bound
+serialize_element
+serialize_tuple
+SerializeTuple
+ser
+skip_serializing
+tag
+untagged

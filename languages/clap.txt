@@ -31,3 +31,13 @@ value_delimiter
 value_name
 value_parser
 ValueEnum
+ArgMatches
+arg_required_else_help
+augment_args
+augment_args_for_update
+disable_version_flag
+get_one
+multiple
+no_binary_name
+try_parse_from
+update_from_arg_matches

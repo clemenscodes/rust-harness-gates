@@ -1,0 +1,8 @@
+chain_update
+cmac
+Cmac
+finalize
+into_bytes
+Mac
+new_from_slice
+update

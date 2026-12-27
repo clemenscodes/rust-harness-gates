@@ -8,3 +8,6 @@ encrypt_inout_detached
 Error
 KeyInit
 new
+aad
+decrypt
+msg

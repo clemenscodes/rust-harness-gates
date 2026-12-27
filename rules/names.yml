@@ -120,3 +120,53 @@ id: bash-function
 language: bash
 message: function
 rule: {kind: word, inside: {kind: function_definition, field: name}}
+---
+id: java-implementation
+language: java
+message: implementation
+rule:
+  kind: identifier
+  inside: {kind: method_declaration, field: name, has: {kind: modifiers, has: {kind: marker_annotation, regex: '^@Override$'}}}
+---
+id: java-function
+language: java
+message: function
+rule:
+  kind: identifier
+  any:
+    - inside: {kind: method_declaration, field: name}
+    - inside: {kind: annotation_type_element_declaration, field: name}
+---
+id: java-type
+language: java
+message: type
+rule:
+  any:
+    - {kind: identifier, inside: {kind: class_declaration, field: name}}
+    - {kind: identifier, inside: {kind: interface_declaration, field: name}}
+    - {kind: identifier, inside: {kind: enum_declaration, field: name}}
+    - {kind: identifier, inside: {kind: record_declaration, field: name}}
+    - {kind: identifier, inside: {kind: annotation_type_declaration, field: name}}
+    - {kind: type_identifier, inside: {kind: type_parameter}}
+---
+id: java-constant
+language: java
+message: constant
+rule: {kind: identifier, inside: {kind: enum_constant, field: name}}
+---
+id: java-value
+language: java
+message: value
+rule:
+  kind: identifier
+  any:
+    - inside: {kind: variable_declarator, field: name}
+    - inside: {kind: formal_parameter, field: name}
+    - inside: {kind: catch_formal_parameter, field: name}
+    - inside: {kind: enhanced_for_statement, field: name}
+    - inside: {kind: resource, field: name}
+    - inside: {kind: instanceof_expression, field: name}
+    - inside: {kind: lambda_expression, field: parameters}
+    - inside: {kind: inferred_parameters}
+    - inside: {kind: record_pattern_component}
+    - inside: {kind: labeled_statement}

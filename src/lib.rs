@@ -23,7 +23,7 @@ use tree::Tree;
 
 const USAGE: &str = "\
 gates check              judge the tree in the current directory
-gates book               print the book of terms of every crate
+gates book               print the book of terms of every crate and every project of Java
 gates coverage <crate>   run the tests of a crate and judge the regions they reach,
                          with every further argument passed to cargo
 gates coverage <crate> --program <path>
@@ -122,5 +122,20 @@ mod tests {
     #[test]
     fn a_setting_refuses_and_admits_what_its_repository_names() {
         judge_case("setting");
+    }
+
+    #[test]
+    fn a_java_project_reports_the_findings_of_its_names() {
+        judge_case("java");
+    }
+
+    #[test]
+    fn a_vocabulary_of_a_java_project_that_is_no_toml_is_an_error() {
+        let files = [
+            tree::File { path: "packages/shelf/vocabulary.toml".into(), text: "Shelf".into() },
+            tree::File { path: "packages/shelf/Shelf.java".into(), text: "class Shelf {}".into() },
+        ];
+        let fault = graph::JavaProject::try_read(&files).err().expect("a fault");
+        assert!(fault.to_string().starts_with("packages/shelf/vocabulary.toml: "), "{fault}");
     }
 }

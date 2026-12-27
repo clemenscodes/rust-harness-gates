@@ -39,3 +39,10 @@ TooManyRedirects
 Transport
 UnknownScheme
 ureq
+as_u16
+body_mut
+config_builder
+http_status_as_error
+new_with_config
+read_to_vec
+with_config

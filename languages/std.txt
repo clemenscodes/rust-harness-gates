@@ -401,3 +401,9 @@ wrapping_shr
 wrapping_sub
 write_all_at
 zeroed
+core_dumped
+from_utf16
+log2
+NonZeroI32
+trailing_zeros
+wrapping_neg

@@ -11,6 +11,8 @@ program that reads them. A repository links this crate and contains no copy of a
 | `words.toml` | The words no text and no name may contain, by the kind of the name and the position of the word. |
 | `layers.toml` | The layers, from the innermost to the outermost. |
 | `languages/*.txt` | The names foreign crates and the standard library declare. |
+| `languages/java/*.txt` | The names the libraries of Java declare: `java` the standard library, `ghidra`, `gson` and `log4j`. |
+| `languages/java/packages.toml` | The library of Java each package belongs to, such as `"com.google.gson" = "gson"`. |
 | `commands.toml` | The foreign programs that judge the tree: `nixfmt`, `statix`, `deadnix`, `shellcheck`, `rustfmt` and `mdbook`. |
 
 A rule applies to production code. `metadata.tests: true` applies it to tests too, and
@@ -26,7 +28,7 @@ the outputs of the flake, the coverage and the message of a commit.
 
 ```
 gates check              judge the tree in the current directory
-gates book               print the book of terms of every crate
+gates book               print the book of terms of every crate and every project of Java
 gates coverage <crate>   run the tests of a crate and judge the regions they reach,
                          with every further argument passed to cargo
 gates coverage <crate> --program <path>
@@ -85,6 +87,32 @@ git-fetch-with-cli = true
 not print. A crate also speaks the terms of every crate it depends on, whether that crate is in the
 repository or linked from git: a linked crate brings its `vocabulary.toml` with it.
 
+### A project of Java
+
+A directory outside `crates` that contains a `vocabulary.toml` and, anywhere below it, a source
+`*.java` is a project of Java. Its `vocabulary.toml` has the format of a crate's, and `gates book`
+prints its `docs/UBIQUITOUS_LANGUAGE.md` beside it. A source of Java belongs to the innermost project
+above it. A source below `src/test` is test code, and no gate judges the names of test code of Java.
+A source of Java outside every project is judged only by `word`.
+
+The gate `language` judges every identifier a source of Java declares or uses, under the rule of a
+crate: the declaration of a class, an interface, an enum, a record, a method, a field, a variable,
+a parameter, an enum constant and a type parameter passes only on terms, and every other identifier,
+the segments of the `package` and of every `import` included, may also be a name of a library the
+project speaks. The name of a method behind `@Override` and the name of a constructor are uses, since
+another type dictates them. `var` is no identifier.
+
+A project speaks its own terms, the standard library of Java, and every library an `import` of the
+project names. The library of an import is the value of the longest key of
+`languages/java/packages.toml` that is a package above the import, so
+`ghidra.program.model.listing.Function` belongs to `ghidra`, and an import no key reaches brings no
+library. A name enters a list of `languages/java` only where its library declares it, as a package, a
+class or a member that `javap` prints from the classes of the library.
+
+`unused-term`, `participle`, `ubiquitous-language` and the rules of `word` for names judge a project
+of Java as they judge a crate. The gates of the syntax of Rust, `verb` and the gates of the graph do
+not apply to it.
+
 ### The setting of a repository
 
 `gates/setting.toml` is optional and contains what only this repository needs:
@@ -106,7 +134,7 @@ wgpu = ["Device", "create_buffer"]
 `nouns` ends the complaint about a noun in `-ing` or `-ed`, `texts` refuses more
 words in every text, `admissions` names the paths a gate does not judge, `foreign_names` lists for
 one file the exact names another program reads, although they contain a refused word, and `languages`
-adds the names of a foreign crate.
+adds the names of a foreign crate or of a library of Java.
 
 A file under `tests/<suite>` of a crate is admitted where a profile of `.config/nextest.toml` selects
 the suite by `binary(~<suite>)`. A crate that leaves a task of the flake out through

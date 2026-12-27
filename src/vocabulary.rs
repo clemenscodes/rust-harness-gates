@@ -1,12 +1,18 @@
 use crate::finding::{Fault, Finding};
-use crate::graph::Crate;
+use crate::graph::{Crate, JavaProject};
 use crate::source::{Name, Source, Syntax};
 use crate::tree::Tree;
 use include_dir::{Dir, include_dir};
 use rayon::prelude::*;
 use std::collections::{BTreeMap, BTreeSet};
+use std::sync::LazyLock;
 
 static LANGUAGES: Dir<'_> = include_dir!("$CARGO_MANIFEST_DIR/languages");
+static JAVA_PACKAGES: LazyLock<BTreeMap<String, String>> = LazyLock::new(|| {
+    let file = LANGUAGES.get_file("java/packages.toml").expect("the languages of packages of Java");
+    toml::from_str(file.contents_utf8().expect("a text")).expect("languages/java/packages.toml")
+});
+const JAVA_STANDARD_LIBRARY: &str = "java";
 const RUST_WORDS: [&str; 2] = ["try", "type"];
 const TEST_WORDS: [&str; 5] = ["tests", "fixture", "helper", "factory", "expectation"];
 
@@ -59,11 +65,34 @@ struct Language {
 
 impl Language {
     fn insert_foreign(&mut self, name: &str, tree: &Tree) {
-        if let Some(file) = LANGUAGES.get_file(format!("{name}.txt")) {
+        self.insert_names(&format!("{name}.txt"), name, tree);
+    }
+
+    fn insert_java(&mut self, name: &str, tree: &Tree) {
+        self.insert_names(&format!("java/{name}.txt"), name, tree);
+    }
+
+    fn insert_names(&mut self, path: &str, name: &str, tree: &Tree) {
+        if let Some(file) = LANGUAGES.get_file(path) {
             self.names.extend(file.contents_utf8().unwrap_or_default().lines().map(lower_words));
         }
         let own = tree.setting.languages.get(name).into_iter().flatten();
         self.names.extend(own.map(|name| lower_words(name)));
+    }
+
+    fn insert_java_imports(&mut self, sources: &[&Source], tree: &Tree) {
+        let imports = sources.iter().flat_map(|source| java_imports(source));
+        for language in imports.filter_map(|import| import_library(&import)) {
+            self.insert_java(language, tree);
+        }
+    }
+
+    fn java_production(project: &JavaProject, sources: &[&Source], tree: &Tree) -> Self {
+        let mut language = Self::default();
+        language.insert_java(JAVA_STANDARD_LIBRARY, tree);
+        language.spellings.extend(project.terms.keys().map(|term| lower_words(term)));
+        language.insert_java_imports(sources, tree);
+        language
     }
 
     fn insert_dependencies(&mut self, item: &Crate, development: bool, tree: &Tree) {
@@ -133,14 +162,20 @@ impl Language {
     }
 }
 
-type Verdict = (Vec<Finding>, BTreeSet<Words>);
+#[derive(Default)]
+struct Verdict {
+    findings: Vec<Finding>,
+    spellings: BTreeSet<Words>,
+}
 
-fn judge_crate(item: &Crate, tree: &Tree) -> Verdict {
-    let production = Language::production(item, tree);
-    let tests = Language::tests(&production, item, tree);
-    let mut findings = Vec::new();
-    let mut spelled = production.spelled(&lower_words(&item.name)).unwrap_or_default();
-    for source in tree.sources_of(item) {
+struct Languages<'language> {
+    production: &'language Language,
+    tests: &'language Language,
+    owner: &'static str,
+}
+
+impl Verdict {
+    fn judge_names(&mut self, source: &Source, languages: &Languages<'_>) {
         let declarations = source.declarations.iter().map(|name| (name, true));
         let names = declarations.chain(source.uses.iter().map(|name| (name, false)));
         for (name, declaration) in names.filter(|(name, _)| !exempt(name)) {
@@ -148,56 +183,105 @@ fn judge_crate(item: &Crate, tree: &Tree) -> Verdict {
             let valid = name.text.is_ascii()
                 && words.iter().all(|word| word.starts_with(char::is_alphabetic));
             let admitted = match name.production {
-                true => production.admits(&words, declaration),
-                false => tests.admits(&words, declaration),
+                true => languages.production.admits(&words, declaration),
+                false => languages.tests.admits(&words, declaration),
             };
             if !valid || !admitted {
                 let message = format!(
-                    "`{}` is not made of words of this crate's vocabulary.",
-                    name.text
+                    "`{}` is not made of words of this {}'s vocabulary.",
+                    name.text, languages.owner
                 );
-                findings.push(Finding::at("language", &source.path, name.position, message));
+                self.findings.push(Finding::at("language", &source.path, name.position, message));
             }
             if name.production {
-                spelled.extend(production.spelled(&words).into_iter().flatten());
+                self.spellings.extend(languages.production.spelled(&words).into_iter().flatten());
             }
         }
-        findings.extend(judge_verbs(item, source));
     }
-    (findings, spelled)
+}
+
+fn judge_crate(item: &Crate, tree: &Tree) -> Verdict {
+    let production = Language::production(item, tree);
+    let tests = Language::tests(&production, item, tree);
+    let languages = Languages { production: &production, tests: &tests, owner: "crate" };
+    let spellings = production.spelled(&lower_words(&item.name)).unwrap_or_default();
+    let mut verdict = Verdict { findings: Vec::new(), spellings };
+    for source in tree.sources_of(item) {
+        verdict.judge_names(source, &languages);
+        verdict.findings.extend(judge_verbs(item, source));
+    }
+    verdict
+}
+
+fn judge_java_project(project: &JavaProject, tree: &Tree) -> Verdict {
+    let sources: Vec<&Source> = tree.java_sources(project).collect();
+    let production = Language::java_production(project, &sources, tree);
+    let languages = Languages { production: &production, tests: &production, owner: "project" };
+    let mut verdict = Verdict::default();
+    for source in sources {
+        verdict.judge_names(source, &languages);
+    }
+    verdict
+}
+
+fn judge_terms(
+    path: &str,
+    terms: &BTreeMap<String, String>,
+    spellings: &BTreeSet<Words>,
+) -> Vec<Finding> {
+    let mut findings = Vec::new();
+    for (term, definition) in terms {
+        if definition.trim().is_empty() {
+            findings.push(Finding::of(
+                "language",
+                path,
+                format!("the term `{term}` has no definition."),
+            ));
+        }
+        if !spellings.contains(&lower_words(term)) {
+            let message = format!(
+                "defines the term `{term}`, but no package name and no identifier in production code uses it."
+            );
+            findings.push(Finding::of("unused-term", path, message));
+        }
+    }
+    findings
 }
 
 pub fn judge(tree: &Tree) -> Result<Vec<Finding>, Fault> {
-    let verdicts: Vec<Verdict> = tree
-        .crates
-        .par_iter()
-        .map(|item| judge_crate(item, tree))
-        .collect();
+    let crates = tree.crates.par_iter().map(|item| judge_crate(item, tree));
+    let projects = tree.java_projects.par_iter().map(|project| judge_java_project(project, tree));
+    let verdicts: Vec<Verdict> = crates.chain(projects).collect();
     let mut findings = Vec::new();
-    let mut spelled = BTreeSet::new();
-    for (crate_findings, crate_spelled) in verdicts {
-        findings.extend(crate_findings);
-        spelled.extend(crate_spelled);
+    let mut spellings = BTreeSet::new();
+    for verdict in verdicts {
+        findings.extend(verdict.findings);
+        spellings.extend(verdict.spellings);
     }
     for item in &tree.crates {
-        for (term, definition) in &item.terms {
-            let path = item.vocabulary_path();
-            if definition.trim().is_empty() {
-                findings.push(Finding::of(
-                    "language",
-                    &path,
-                    format!("the term `{term}` has no definition."),
-                ));
-            }
-            if !spelled.contains(&lower_words(term)) {
-                let message = format!(
-                    "defines the term `{term}`, but no package name and no identifier in production code uses it."
-                );
-                findings.push(Finding::of("unused-term", &path, message));
-            }
-        }
+        findings.extend(judge_terms(&item.vocabulary_path(), &item.terms, &spellings));
+    }
+    for project in &tree.java_projects {
+        findings.extend(judge_terms(&project.vocabulary_path(), &project.terms, &spellings));
     }
     Ok(findings)
+}
+
+fn java_imports(source: &Source) -> Vec<String> {
+    let root = source.syntax.root();
+    let imports = root.dfs().filter(|node| node.kind() == "import_declaration");
+    let paths = imports.filter_map(|node| {
+        node.children().find(|child| matches!(&*child.kind(), "scoped_identifier" | "identifier"))
+    });
+    paths.map(|path| path.text().to_string()).collect()
+}
+
+fn import_library(import: &str) -> Option<&'static str> {
+    let packages = JAVA_PACKAGES.iter().filter(|(package, _)| {
+        import.strip_prefix(package.as_str()).is_some_and(|suffix| suffix.starts_with('.'))
+    });
+    let package = packages.max_by_key(|(package, _)| package.len());
+    package.map(|(_, language)| language.as_str())
 }
 
 fn exempt(name: &Name) -> bool {

@@ -1,5 +1,5 @@
 use crate::finding::Fault;
-use crate::graph::{Crate, Dependency};
+use crate::graph::{Crate, Dependency, JavaProject};
 use crate::setting::Setting;
 use crate::source::Source;
 use ignore::WalkBuilder;
@@ -19,6 +19,7 @@ pub struct Tree {
     pub sources: Vec<Source>,
     pub crates: Vec<Crate>,
     pub foreign_crates: Vec<Crate>,
+    pub java_projects: Vec<JavaProject>,
 }
 
 impl Tree {
@@ -48,9 +49,10 @@ impl Tree {
             true => Crate::read_foreign(root)?,
             false => Vec::new(),
         };
+        let java_projects = JavaProject::try_read(&files)?;
         let sources = files.par_iter().filter_map(Source::parse).collect();
         let root = root.to_path_buf();
-        Ok(Self { root, setting, files, sources, crates, foreign_crates })
+        Ok(Self { root, setting, files, sources, crates, foreign_crates, java_projects })
     }
 
     pub fn text(&self, path: &str) -> Option<&str> {
@@ -76,6 +78,18 @@ impl Tree {
                 && self
                     .crate_of(&source.path)
                     .is_some_and(|owner| owner.directory == item.directory)
+        })
+    }
+
+    pub fn java_sources(&self, project: &JavaProject) -> impl Iterator<Item = &Source> {
+        let innermost_project = |path: &str| {
+            let holder = |item: &&JavaProject| Path::new(path).starts_with(&item.directory);
+            self.java_projects.iter().filter(holder).max_by_key(|item| item.directory.len())
+        };
+        self.sources.iter().filter(move |source| {
+            source.path.ends_with(".java")
+                && innermost_project(&source.path)
+                    .is_some_and(|owner| owner.directory == project.directory)
         })
     }
 }

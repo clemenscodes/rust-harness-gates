@@ -1,16 +1,35 @@
 use crate::finding::{Fault, Finding};
-use crate::graph::Crate;
 use crate::tree::Tree;
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
 
 const FILE: &str = "docs/UBIQUITOUS_LANGUAGE.md";
 
-fn print(item: &Crate) -> String {
+struct Vocabulary<'tree> {
+    directory: &'tree str,
+    terms: &'tree BTreeMap<String, String>,
+    owner: &'static str,
+}
+
+fn vocabularies(tree: &Tree) -> Vec<Vocabulary<'_>> {
+    let crates = tree.crates.iter().map(|item| Vocabulary {
+        directory: &item.directory,
+        terms: &item.terms,
+        owner: "crate",
+    });
+    let projects = tree.java_projects.iter().map(|project| Vocabulary {
+        directory: &project.directory,
+        terms: &project.terms,
+        owner: "project",
+    });
+    crates.chain(projects).collect()
+}
+
+fn print(terms: &BTreeMap<String, String>) -> String {
     let mut text = String::from(
         "# The ubiquitous language\n\n| Word | What it means |\n|---|---|\n",
     );
-    for (term, definition) in &item.terms {
+    for (term, definition) in terms {
         let definition = definition.trim().replace('|', "\\|");
         text.push_str(&format!("| {term} | {definition} |\n"));
     }
@@ -18,12 +37,12 @@ fn print(item: &Crate) -> String {
 }
 
 pub fn write(tree: &Tree) -> Result<Vec<Finding>, Fault> {
-    for item in tree.crates.iter().filter(|item| !item.terms.is_empty()) {
-        let path = format!("{}/{FILE}", item.directory);
-        if tree.text(&path) != Some(&print(item)) {
-            fs::write(tree.root.join(&path), print(item))
-                .map_err(|error| Fault::at(&path)(&error))?;
-            println!("[BOOK] {path} now contains {} terms.", item.terms.len());
+    for vocabulary in vocabularies(tree).iter().filter(|vocabulary| !vocabulary.terms.is_empty()) {
+        let path = format!("{}/{FILE}", vocabulary.directory);
+        let book = print(vocabulary.terms);
+        if tree.text(&path) != Some(&book) {
+            fs::write(tree.root.join(&path), book).map_err(|error| Fault::at(&path)(&error))?;
+            println!("[BOOK] {path} now contains {} terms.", vocabulary.terms.len());
         }
     }
     Ok(Vec::new())
@@ -31,11 +50,14 @@ pub fn write(tree: &Tree) -> Result<Vec<Finding>, Fault> {
 
 pub fn judge(tree: &Tree) -> Result<Vec<Finding>, Fault> {
     let mut findings = Vec::new();
-    for item in &tree.crates {
-        let path = format!("{}/{FILE}", item.directory);
-        if tree.text(&path) != Some(&print(item)) {
-            let message = "is not the book the program prints from the vocabulary.toml of its crate. `cargo run --package gates -- book` prints it.";
-            findings.push(Finding::of("ubiquitous-language", &path, message.into()));
+    for vocabulary in vocabularies(tree) {
+        let path = format!("{}/{FILE}", vocabulary.directory);
+        if tree.text(&path) != Some(&print(vocabulary.terms)) {
+            let message = format!(
+                "is not the book the program prints from the vocabulary.toml of its {}. `cargo run --package gates -- book` prints it.",
+                vocabulary.owner
+            );
+            findings.push(Finding::of("ubiquitous-language", &path, message));
         }
     }
     for manifest in tree.files.iter().filter(|file| file.path.ends_with("book.toml")) {

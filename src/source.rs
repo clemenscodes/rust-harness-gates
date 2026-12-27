@@ -25,6 +25,8 @@ pub struct Source {
 }
 
 const TEST_ATTRIBUTES: [&str; 2] = ["#[cfg(test)]", "#[cfg(any(test,feature=\"fixture\"))]"];
+const JAVA_TEST_DIRECTORY: [&str; 2] = ["src", "test"];
+const JAVA_INFERRED_TYPE: &str = "var";
 
 impl Source {
     pub fn parse(file: &File) -> Option<Self> {
@@ -38,6 +40,8 @@ impl Source {
             Some((_, "nix")) => SupportLang::Nix,
             Some((_, "py")) => SupportLang::Python,
             Some((_, "sh")) => SupportLang::Bash,
+            Some((_, "java")) if is_java_test(path) => return None,
+            Some((_, "java")) => SupportLang::Java,
             _ if shebang => SupportLang::Bash,
             _ => return None,
         };
@@ -57,9 +61,9 @@ impl Source {
             .extract_if(.., |name| name.kind == "implementation")
             .collect::<Vec<_>>();
         let uses = match language {
-            SupportLang::Rust => {
+            SupportLang::Rust | SupportLang::Java => {
                 let root = syntax.root();
-                let leaves = root.dfs().filter(|node| is_identifier(node));
+                let leaves = root.dfs().filter(|node| is_identifier(node, language));
                 let leaves = leaves.filter(|node| !starts.contains(&node.range().start));
                 leaves.map(|node| name("use", &node, production_end, 0)).chain(foreign).collect()
             }
@@ -70,15 +74,19 @@ impl Source {
     }
 }
 
-fn is_identifier(node: &Syntax<'_>) -> bool {
-    matches!(
-        &*node.kind(),
-        "identifier"
-            | "type_identifier"
-            | "field_identifier"
-            | "shorthand_field_identifier"
-            | "metavariable"
-    )
+fn is_identifier(node: &Syntax<'_>, language: SupportLang) -> bool {
+    match &*node.kind() {
+        "type_identifier" => language != SupportLang::Java || node.text() != JAVA_INFERRED_TYPE,
+        kind => matches!(
+            kind,
+            "identifier" | "field_identifier" | "shorthand_field_identifier" | "metavariable"
+        ),
+    }
+}
+
+fn is_java_test(path: &str) -> bool {
+    let segments: Vec<&str> = path.split('/').collect();
+    segments.windows(2).any(|pair| pair == JAVA_TEST_DIRECTORY)
 }
 
 fn name(kind: &str, node: &Syntax<'_>, production_end: usize, line_offset: usize) -> Name {
