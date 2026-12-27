@@ -78,7 +78,7 @@ rule:
     - {kind: identifier, inside: {kind: use_as_clause, field: alias}}
     - {kind: identifier, inside: {kind: extern_crate_declaration, field: alias}}
     - {kind: identifier, inside: {kind: lifetime, inside: {any: [{kind: lifetime_parameter}, {kind: label}]}}}
-    - {kind: shorthand_field_identifier, inside: {kind: field_pattern}}
+    - {kind: shorthand_field_identifier, inside: {kind: field_pattern, not: {follows: {kind: ERROR, regex: '^#\s*\['}}}}
     - {kind: identifier, inside: {kind: let_declaration, field: pattern}}
     - {kind: identifier, inside: {kind: parameter, field: pattern}}
     - {kind: identifier, inside: {kind: for_expression, field: pattern}}

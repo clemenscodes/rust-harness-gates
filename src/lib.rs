@@ -157,6 +157,11 @@ mod tests {
     }
 
     #[test]
+    fn an_attribute_inside_a_pattern_declares_no_name() {
+        judge_case("pattern_attribute");
+    }
+
+    #[test]
     fn a_java_project_reports_the_findings_of_its_names() {
         judge_case("java");
     }

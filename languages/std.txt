@@ -96,6 +96,7 @@ DecodeUtf16Error
 dedup_by_key
 deprecated
 dev
+difference
 Disconnected
 discriminant
 Div
@@ -174,6 +175,7 @@ inspect
 inspect_err
 Instant
 Interrupted
+intersection
 into_flattened
 into_future
 into_inner
@@ -196,6 +198,7 @@ is_char_boundary
 is_char_device
 is_control
 is_digit
+is_disjoint
 is_fifo
 is_finished
 is_finite
@@ -211,6 +214,7 @@ is_relative
 is_sign_negative
 is_sorted_by
 is_subset
+is_superset
 is_symlink
 is_terminal
 is_unspecified
@@ -374,6 +378,7 @@ swap
 swap_remove
 symlink
 symlink_metadata
+symmetric_difference
 SystemTime
 tan
 target_arch
