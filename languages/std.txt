@@ -411,3 +411,17 @@ decode_utf16
 DecodeUtf16Error
 HostUnreachable
 AddrParseError
+arch
+asm
+c_void
+cast_mut
+dealloc
+export_name
+global_allocator
+GlobalAlloc
+Layout
+link_name
+offset_of
+panic_handler
+PanicInfo
+write_unaligned
