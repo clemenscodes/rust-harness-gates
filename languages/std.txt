@@ -410,3 +410,4 @@ wrapping_neg
 decode_utf16
 DecodeUtf16Error
 HostUnreachable
+AddrParseError
