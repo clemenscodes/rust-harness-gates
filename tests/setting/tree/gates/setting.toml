@@ -6,3 +6,6 @@ unsafe-code = ["crates/counter/core"]
 
 [languages]
 gauge = ["gauge", "open_gauge"]
+
+[foreign_names]
+"configuration/merge.conf" = ["keepBackup", '"places"', "env_keep"]

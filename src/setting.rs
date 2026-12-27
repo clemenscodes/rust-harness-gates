@@ -11,6 +11,7 @@ pub const PATH: &str = "gates/setting.toml";
 pub struct Setting {
     pub nouns: Vec<String>,
     pub texts: Vec<String>,
+    pub foreign_names: BTreeMap<String, Vec<String>>,
     pub languages: BTreeMap<String, Vec<String>>,
     admissions: BTreeMap<String, Vec<String>>,
 }
@@ -24,6 +25,11 @@ impl Setting {
         let fault = Fault::at(PATH);
         let text = fs::read_to_string(&path).map_err(|error| fault(&error))?;
         toml::from_str(&text).map_err(|error| fault(&error))
+    }
+
+    pub fn foreign_names_of(&self, path: &str) -> Vec<&str> {
+        let listed = self.foreign_names.iter().filter(|(file, _)| path == PATH || path == *file);
+        listed.flat_map(|(_, names)| names).map(String::as_str).collect()
     }
 
     pub fn admits(&self, finding: &Finding) -> bool {

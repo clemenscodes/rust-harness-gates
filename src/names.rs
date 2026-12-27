@@ -127,6 +127,19 @@ pub fn text_words(text: &str, own: &[String]) -> impl Iterator<Item = (usize, St
     })
 }
 
+fn without_foreign_names(text: &str, names: &[&str]) -> String {
+    let edge = |symbol: Option<char>| match symbol {
+        Some(symbol) if symbol.is_alphanumeric() || symbol == '_' => r"\b",
+        _ => "",
+    };
+    names.iter().fold(text.to_string(), |text, name| {
+        let start = edge(name.chars().next());
+        let end = edge(name.chars().last());
+        let pattern = format!("{start}{}{end}", regex::escape(name));
+        Regex::new(&pattern).expect("a pattern").replace_all(&text, " ").into_owned()
+    })
+}
+
 fn judge_name(path: &str, name: &Name, nouns: &[String]) -> Option<Finding> {
     let words: Vec<String> = split_words(&name.text)
         .iter()
@@ -145,7 +158,8 @@ pub fn judge(tree: &Tree) -> Result<Vec<Finding>, Fault> {
     };
     for file in tree.files.iter().filter(|file| !foreign(&file.path)) {
         let own = if file.path == PATH { &[][..] } else { &tree.setting.texts };
-        for (line, word) in text_words(&file.text, own) {
+        let text = without_foreign_names(&file.text, &tree.setting.foreign_names_of(&file.path));
+        for (line, word) in text_words(&text, own) {
             let message = format!(
                 "`{word}` is wrong in every technical text. State what the thing is and what it does."
             );
