@@ -1,6 +1,7 @@
 use crate::finding::{Fault, Finding};
 use crate::graph::program_entry;
 use crate::rules::{END_TO_END_SETTING, is_end_to_end};
+use crate::setting::Setting;
 use crate::source::Source;
 use crate::tree::File;
 use serde::Deserialize;
@@ -76,6 +77,7 @@ fn output(command: &mut Command) -> Result<Vec<u8>, Fault> {
 
 pub fn judge(package: &str, arguments: &[&str]) -> Result<Vec<Finding>, Fault> {
     let Options { programs, test_crates, arguments } = split_options(arguments);
+    let setting = Setting::read(Path::new("."))?;
     let target = std::env::var_os("CARGO_TARGET_DIR").unwrap_or_else(|| "target".into());
     let directory = Path::new(&target).join(format!("coverage_profiles/{}", process::id()));
     fs::create_dir_all(&directory).map_err(|error| Fault::at(directory.display())(&error))?;
@@ -100,11 +102,11 @@ pub fn judge(package: &str, arguments: &[&str]) -> Result<Vec<Finding>, Fault> {
     if executables.is_empty() {
         return Err(Fault::from("cargo build made no executable of tests."));
     }
-    let setting = fs::read_to_string(END_TO_END_SETTING).unwrap_or_default();
+    let end_to_end = fs::read_to_string(END_TO_END_SETTING).unwrap_or_default();
     let run: &[&str] = match test_crates
         .iter()
         .chain([&package])
-        .any(|name| is_end_to_end(&setting, name))
+        .any(|name| is_end_to_end(&end_to_end, name))
     {
         true => &["test", "--tests"],
         false => &["nextest", "run", "--profile", "debug", "--no-tests=warn"],
@@ -129,8 +131,9 @@ pub fn judge(package: &str, arguments: &[&str]) -> Result<Vec<Finding>, Fault> {
             .map(|path| path.display().to_string());
         finding.path = path.unwrap_or(finding.path.clone());
     }
+    findings.retain(|finding| !setting.admits(finding));
     if findings.is_empty() {
-        println!("[COVERAGE] every region of {package} is covered by its tests.");
+        println!("[COVERAGE] every region of {package} is covered by its tests or admitted.");
     }
     Ok(findings)
 }
