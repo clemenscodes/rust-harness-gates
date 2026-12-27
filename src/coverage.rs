@@ -84,10 +84,19 @@ pub fn judge(package: &str, arguments: &[&str]) -> Result<Vec<Finding>, Fault> {
     let directory = fs::canonicalize(&directory)
         .map_err(|error| Fault::at(directory.display())(&error))?;
     let directory = Directory(directory);
+    let end_to_end = fs::read_to_string(END_TO_END_SETTING).unwrap_or_default();
+    let end_to_end = test_crates
+        .iter()
+        .chain([&package])
+        .any(|name| is_end_to_end(&end_to_end, name));
+    let (run, profile): (&[&str], &str) = match end_to_end {
+        true => (&["test", "--tests"], "%p-%m%c.profraw"),
+        false => (&["nextest", "run", "--profile", "debug", "--no-tests=warn"], "%p-%m.profraw"),
+    };
     let cargo = |words: &[&str]| {
         let mut command = Command::new("cargo");
         command.args(words).args(["--locked", "--package", package]).args(arguments);
-        command.env(PROFILE_VARIABLE, directory.0.join("%p-%m%c.profraw"));
+        command.env(PROFILE_VARIABLE, directory.0.join(profile));
         command.env(FLAG_VARIABLE, FLAGS);
         command
     };
@@ -102,15 +111,6 @@ pub fn judge(package: &str, arguments: &[&str]) -> Result<Vec<Finding>, Fault> {
     if executables.is_empty() {
         return Err(Fault::from("cargo build made no executable of tests."));
     }
-    let end_to_end = fs::read_to_string(END_TO_END_SETTING).unwrap_or_default();
-    let run: &[&str] = match test_crates
-        .iter()
-        .chain([&package])
-        .any(|name| is_end_to_end(&end_to_end, name))
-    {
-        true => &["test", "--tests"],
-        false => &["nextest", "run", "--profile", "debug", "--no-tests=warn"],
-    };
     let mut run = cargo(run);
     for test_crate in &test_crates {
         run.args(["--package", test_crate]);
