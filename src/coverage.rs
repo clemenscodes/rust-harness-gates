@@ -193,9 +193,15 @@ fn export(
         .iter()
         .filter(|path| path.extension() == Some(OsStr::new("profraw")))
         .collect();
-    if profiles.is_empty() {
-        return Err(Fault::from("the tests wrote no profile."));
-    }
+    let empty_profile = directory.join("empty.proftext");
+    let profiles = match profiles.is_empty() {
+        true => {
+            fs::write(&empty_profile, "")
+                .map_err(|error| Fault::at(empty_profile.display())(&error))?;
+            vec![&empty_profile]
+        }
+        false => profiles,
+    };
     let data = directory.join("coverage.profdata");
     output(tool("llvm-profdata").args(["merge", "-sparse", "-o"]).arg(&data).args(profiles))?;
     let mut command = tool("llvm-cov");
