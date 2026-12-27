@@ -17,6 +17,8 @@ program that reads them. A repository links this crate and contains no copy of a
 
 A rule applies to production code. `metadata.tests: true` applies it to tests too, and
 `metadata.unit: true` exempts the crates that `.config/nextest.toml` excludes as end-to-end tests.
+`metadata.text` is a pattern a source has to contain before the rule looks at it. It spares a rule
+that searches the whole source the sources it cannot match, and never changes a finding.
 
 ## The gates in `src`
 

@@ -11,6 +11,7 @@ use ast_grep_core::{Matcher, NodeMatch};
 use ast_grep_language::SupportLang;
 use include_dir::{Dir, include_dir};
 use rayon::prelude::*;
+use regex::Regex;
 use serde::Deserialize;
 use std::collections::HashMap;
 use std::path::Path;
@@ -30,6 +31,7 @@ static RULES: LazyLock<RuleCollection<SupportLang>> = LazyLock::new(|| {
 struct Scope {
     tests: bool,
     unit: bool,
+    text: Option<String>,
 }
 
 #[derive(Deserialize)]
@@ -38,6 +40,14 @@ struct Header {
     #[serde(default)]
     metadata: Scope,
 }
+
+static TEXTS: LazyLock<HashMap<&str, Regex>> = LazyLock::new(|| {
+    let texts = SCOPES.iter().filter_map(|header| {
+        let text = header.metadata.text.as_ref()?;
+        Some((header.id.as_str(), Regex::new(text).expect("the text of a rule")))
+    });
+    texts.collect()
+});
 
 static SCOPES: LazyLock<Vec<Header>> = LazyLock::new(|| {
     let texts = gates().map(text);
@@ -124,7 +134,9 @@ fn judge_source(tree: &Tree, source: &Source) -> Vec<Finding> {
         true => Path::new(&source.path).with_file_name("main.rs"),
         false => Path::new(&source.path).to_path_buf(),
     };
-    let rules = RULES.get_rule_from_lang(&path, source.language);
+    let mut rules = RULES.get_rule_from_lang(&path, source.language);
+    let text = source.syntax.source();
+    rules.retain(|rule| TEXTS.get(rule.id.as_str()).is_none_or(|needed| needed.is_match(text)));
     for (rule, found) in rules.iter().zip(matches(&rules, &source.syntax)) {
         let header = SCOPES.iter().find(|header| header.id == rule.id).expect("a header");
         if header.metadata.unit && !unit {

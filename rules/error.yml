@@ -58,6 +58,7 @@ rule:
 ---
 id: error-erased
 language: rust
+metadata: {text: 'adapter::(error|\{)'}
 message: "`$SLOT` is the erased error of `domain_driven_design_core::adapter::error`. Every port declares its own concrete error, and the error that wraps it names that type."
 rule:
   matches: error-slot
@@ -75,6 +76,7 @@ rule:
 ---
 id: error-flattening
 language: rust
+metadata: {text: 'to_string|format'}
 message: "`$TEXT` turns an error into a text that goes into a field or a variant. Make the error the source of the error that wraps it instead."
 rule:
   all:
@@ -106,6 +108,7 @@ rule:
 ---
 id: error-input
 language: rust
+metadata: {text: 'io::(Error|\{)'}
 message: "`$PATH` makes an io::Error out of a text. Name the fault in the error of this concept, with its measured values."
 rule:
   pattern: $PATH
