@@ -1,1 +1,0 @@
-[LAYER] crates/harbor/presentation/office/Cargo.toml: depends on `harbor_core_tide`, the domain, and a presentation never names a value of the core. The application translates it into a type of its own.

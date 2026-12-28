@@ -1,0 +1,3 @@
+id: "harbor_application"
+tags: [crate, application]
+dependsOn: ["harbor_core_tide", "fleet_application", "fleet_core_ship", "domain_driven_design_application"]

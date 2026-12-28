@@ -1,0 +1,16 @@
+[[refusal]]
+pattern = 'moon[^|;&\n]* --force'
+message = "moon runs with its cache here: never pass --force. A cached result is a result. If the cache looks wrong, change one file and watch the task run again."
+
+[[refusal]]
+pattern = 'moon\s+ci(\s|\x22|\x27|$)'
+requirements = ['--downstream[= ]deep', '--include-relations']
+message = "moon ci is the gate only as moon ci --downstream deep --include-relations, as docs/GATES.md states. Without --downstream deep moon stops at the direct dependents of a change, and without --include-relations it ignores every task an affected dependency marks, so the tests of the crates a change reaches never run."
+
+[[refusal]]
+pattern = '(^|[;&|(\n]|--command|timeout [0-9]+|exec|-c)[\s\x22\x27]*cargo( \+[a-z]+)? test(\s|\x22|\x27|$)'
+message = "That test command has no time bound, and a test that never ends fills the memory of the machine. Run tests with cargo nextest run --profile debug or through moon: .config/nextest.toml ends every test after 20 seconds."
+
+[[reminder]]
+pattern = 'vocabulary\.toml'
+message = 'THE MOST IMPORTANT RULE OF THIS REPOSITORY, NOT NEGOTIABLE: it is strictly forbidden to enter a term into the vocabulary that contains no noun, such as Whole, Written, Own or Wide Whole. Every term and every identifier states WHAT the thing is, never HOW it came to be. A participle, an adjective or an adverb never appears alone, only in front of the noun it qualifies, and no word that only reports an act or a state names anything. Check every term you add or change against "The first rule" and the rules of naming in docs/STYLE.md. Where no noun fits, the name in the code is wrong: rename the code, never admit the word.'

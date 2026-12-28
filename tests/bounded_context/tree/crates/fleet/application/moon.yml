@@ -1,0 +1,3 @@
+id: "fleet_application"
+tags: [crate, application]
+dependsOn: ["fleet_core_ship"]

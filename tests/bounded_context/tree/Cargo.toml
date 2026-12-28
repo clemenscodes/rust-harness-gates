@@ -1,0 +1,14 @@
+[workspace]
+members = [
+  "crates/domain_driven_design/application",
+  "crates/fleet/application",
+  "crates/fleet/core/ship",
+  "crates/harbor/application",
+  "crates/harbor/core/moon",
+  "crates/harbor/core/tide",
+  "crates/harbor/infrastructure/fleet_reader/fleet",
+  "crates/harbor/presentation/office",
+]
+
+[workspace.lints.rust]
+unsafe_code = "forbid"

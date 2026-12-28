@@ -57,8 +57,8 @@
 [LANGUAGE] crates/harbor/core/berth/src/lib.rs:96:13: `listener` is not made of words of this crate's vocabulary.
 [LANGUAGE] crates/harbor/core/berth/src/lib.rs:100:8: `factory_unknown` is not made of words of this crate's vocabulary.
 [LANGUAGE] crates/harbor/core/berth/src/mooring/mod.rs:1:20: `Layer` is not made of words of this crate's vocabulary.
-[LANGUAGE] crates/harbor/core/berth/src/mooring/mod.rs:1:28: `domain_driven_design_core` is not made of words of this crate's vocabulary.
-[LANGUAGE] crates/harbor/core/berth/src/mooring/mod.rs:1:55: `ApplicationLayer` is not made of words of this crate's vocabulary.
+[LANGUAGE] crates/harbor/core/berth/src/mooring/mod.rs:1:28: `domain_driven_design_application` is not made of words of this crate's vocabulary.
+[LANGUAGE] crates/harbor/core/berth/src/mooring/mod.rs:1:62: `ApplicationLayer` is not made of words of this crate's vocabulary.
 [LANGUAGE] crates/harbor/core/berth/src/quay/mod.rs:1:5: `plank` is not made of words of this crate's vocabulary.
 [LANGUAGE] crates/harbor/core/berth/src/quay/mod.rs:2:9: `plank` is not made of words of this crate's vocabulary.
 [LANGUAGE] crates/harbor/core/berth/src/quay/mod.rs:2:16: `Plank` is not made of words of this crate's vocabulary.
@@ -79,7 +79,9 @@
 [LANGUAGE] crates/harbor/infrastructure/store_file/src/lib.rs:1:53: `DomainLayer` is not made of words of this crate's vocabulary.
 [LAYER] crates/harbor/application/Cargo.toml: depends on `harbor_infrastructure_store`, the infrastructure, and the application never names an outer layer.
 [LAYER] crates/harbor/core/berth/Cargo.toml: depends on `harbor_application`, the application, and the domain never names an outer layer.
+[LAYER] crates/harbor/core/berth/src/lib.rs: a core builds without the standard library, and this one does not state `#![no_std]`.
 [LAYER] crates/harbor/core/berth/src/mooring/mod.rs:1:28: `ApplicationLayer` is no layer of this path, whose layer is DomainLayer.
+[LAYER] crates/harbor/infrastructure/store/Cargo.toml: reaches the core `harbor_core_berth`, which only the application of its context names. The application answers in types of its own.
 [LAYER] crates/harbor/infrastructure/store/moon.yml: the tags name the layers ["domain"], and the path of the crate gives it infrastructure. moon enforces the layers through these tags.
 [LAYER] crates/harbor/infrastructure/store_file/src/lib.rs:1:53: `DomainLayer` is no layer of this path, whose layer is InfrastructureLayer.
 [PARTICIPLE] crates/harbor/core/berth/vocabulary.toml:1:1: `Given` has a participle as its head, its last word. A term names a thing.

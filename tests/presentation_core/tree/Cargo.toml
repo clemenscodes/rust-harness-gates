@@ -1,8 +1,0 @@
-[workspace]
-members = [
-  "crates/harbor/core/tide",
-  "crates/harbor/presentation/office",
-]
-
-[workspace.lints.rust]
-unsafe_code = "forbid"

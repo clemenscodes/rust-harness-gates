@@ -15,10 +15,10 @@ pub fn try_other(path_text: &str) -> Result<String, String> {
 }
 
 mod erased {
-    use domain_driven_design_core::adapter;
-    use domain_driven_design_core::{adapter::error::Error as AdapterError, other};
-    use domain_driven_design_core::adapter::error;
-    pub struct Plain { pub first: adapter::error::Error, pub second: Option<AdapterError>, pub third: error::Error, pub fourth: domain_driven_design_core::adapter::error::Error, pub fine: other::Error }
+    use domain_driven_design_application::adapter;
+    use domain_driven_design_application::{adapter::error::Error as AdapterError, other};
+    use domain_driven_design_application::adapter::error;
+    pub struct Plain { pub first: adapter::error::Error, pub second: Option<AdapterError>, pub third: error::Error, pub fourth: domain_driven_design_application::adapter::error::Error, pub fine: other::Error }
     pub enum Port { Unavailability(std::sync::Arc<AdapterError>), Kind { kind: std::io::ErrorKind } }
 }
 #[cfg(test)]

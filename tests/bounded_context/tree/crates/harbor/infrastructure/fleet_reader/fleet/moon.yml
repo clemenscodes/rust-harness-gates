@@ -1,0 +1,3 @@
+id: "harbor_infrastructure_fleet_reader_fleet"
+tags: [crate, infrastructure]
+dependsOn: ["harbor_application", "harbor_core_tide", "fleet_application", "fleet_core_ship"]

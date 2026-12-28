@@ -1,10 +1,11 @@
 use crate::finding::{Fault, Finding};
-use crate::graph::Crate;
+use crate::graph::{Crate, Dependency};
 use crate::tree::Tree;
 use serde::Deserialize;
 use std::sync::LazyLock;
 
-const DECLARATION: &str = "crates/domain_driven_design/core";
+const DECLARATION: &str = "crates/domain_driven_design/application";
+const BUILDING_BLOCKS: &str = "domain_driven_design_application";
 
 #[derive(Deserialize)]
 struct Layers {
@@ -74,7 +75,7 @@ pub fn judge(tree: &Tree) -> Result<Vec<Finding>, Fault> {
             let Some(outer) = rank(target) else {
                 continue;
             };
-            if outer > own {
+            if outer > own && target.name != BUILDING_BLOCKS {
                 findings.push(Finding::of(
                     "layer",
                     &manifest,
@@ -84,9 +85,6 @@ pub fn judge(tree: &Tree) -> Result<Vec<Finding>, Fault> {
                     ),
                 ));
             }
-            if LAYERS[outer].segment == "core" && LAYERS[own].segment == "presentation" {
-                findings.push(Finding::of("layer", &manifest, format!("depends on `{}`, the {}, and a presentation never names a value of the core. The application translates it into a type of its own.", target.name, LAYERS[outer].name)));
-            }
             if LAYERS[outer].segment == "infrastructure"
                 && LAYERS[own].segment != "infrastructure"
                 && item.entry.is_none()
@@ -94,8 +92,57 @@ pub fn judge(tree: &Tree) -> Result<Vec<Finding>, Fault> {
                 findings.push(Finding::of("adapter", &manifest, format!("reaches the adapter `{}`, and only the entry that composes a program may name one, the `main.rs` or the `lib.rs` of a cdylib. Name the port instead, and let the program compose the adapter.", target.name)));
             }
         }
+        if let Some(own) = rank(item) {
+            findings.extend(judge_context(tree, item, &LAYERS[own].segment));
+        }
     }
     Ok(findings)
+}
+
+fn context(item: &Crate) -> Vec<&str> {
+    let segments: Vec<&str> = item.directory.split('/').collect();
+    let is_layer = |segment: &&str| LAYERS.iter().any(|layer| layer.segment == *segment);
+    let position = segments.iter().rposition(is_layer).unwrap_or(segments.len());
+    segments[..position].to_vec()
+}
+
+fn judge_context(tree: &Tree, item: &Crate, segment: &str) -> Vec<Finding> {
+    let manifest = format!("{}/Cargo.toml", item.directory);
+    let mut findings = Vec::new();
+    let is_core = |target: &Crate| rank(target).is_some_and(|rank| LAYERS[rank].segment == "core");
+    let own_core = |dependency: &Dependency| {
+        let target = tree.target_of(dependency).filter(|target| is_core(target));
+        dependency.directory.is_some()
+            && target.is_some_and(|target| context(target) == context(item))
+    };
+    for dependency in item.dependencies.iter().filter(|dependency| !own_core(dependency)) {
+        let target = tree.target_of(dependency);
+        let name = &dependency.name;
+        if target.is_some_and(is_core) {
+            findings.push(Finding::of("layer", &manifest, format!("reaches the core `{name}`, which is private to its bounded context. Only the application of the same context names it, and everyone else asks that application.")));
+        } else if matches!(segment, "core" | "application")
+            && !dependency.development
+            && name != BUILDING_BLOCKS
+            && !target.is_some_and(|target| rank(target) > rank(item))
+        {
+            findings.push(Finding::of("layer", &manifest, format!("depends on `{name}`, and the {segment} names no crate but the core of its own context and `{BUILDING_BLOCKS}`. An adapter brings it in through a port of the application.")));
+        }
+    }
+    if !matches!(segment, "core" | "application") {
+        let reached = item.dependencies.iter().filter(|dependency| own_core(dependency));
+        findings.extend(reached.map(|dependency| Finding::of("layer", &manifest, format!("reaches the core `{}`, which only the application of its context names. The application answers in types of its own.", dependency.name))));
+    }
+    let library = format!("{}/src/lib.rs", item.directory);
+    let source = tree.files.iter().find(|file| file.path == library);
+    if segment == "core" && source.is_some_and(|source| !source.text.contains("#![no_std]")) {
+        findings.push(Finding::of(
+            "layer",
+            &library,
+            "a core builds without the standard library, and this one does not state `#![no_std]`."
+                .into(),
+        ));
+    }
+    findings
 }
 
 fn judge_types(source: &crate::source::Source, rank: Option<usize>) -> Vec<Finding> {

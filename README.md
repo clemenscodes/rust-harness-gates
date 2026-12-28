@@ -11,6 +11,7 @@ copy of a gate.
 | `rules/*.yml` | The rules of the syntax of Rust, Nix, shell and Python, as [ast-grep](https://ast-grep.github.io) reads them. The name of the file is the gate. |
 | `words.toml` | The words no text and no name may contain, by the kind of the name and the position of the word. |
 | `layers.toml` | The layers, from the innermost to the outermost. |
+| `hooks.toml` | The commands an agent never runs, and the rules it is reminded of. |
 | `commands.toml` | The foreign programs that judge the tree: `nixfmt`, `statix`, `deadnix`, `shellcheck`, `rustfmt` and `mdbook`. |
 
 A rule applies to production code. `metadata.tests: true` applies it to tests too, and
@@ -39,6 +40,11 @@ gates coverage <crate> --test-crate <crate>
                          run the tests of another crate as well, such as the crate
                          whose tests start the program of this one
 gates commit <file>      judge the message of a commit
+gates hook               judge the call of a tool an agent is about to make, whose payload
+                         comes from the standard input
+gates test <program>     run every test of a program of tests in a process of its own, one
+                         after the other and each within five minutes, with every further
+                         argument passed to the program
 ```
 
 ## Usage in a repository

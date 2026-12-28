@@ -14,6 +14,7 @@ craneLibrary.buildPackage {
       (root + "/Cargo.lock")
       (root + "/Cargo.toml")
       (root + "/commands.toml")
+      (root + "/hooks.toml")
       (root + "/layers.toml")
       (root + "/rules")
       (root + "/src")

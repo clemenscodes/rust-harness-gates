@@ -4,9 +4,11 @@ mod coverage;
 mod embedding;
 mod finding;
 mod graph;
+mod hook;
 mod interface;
 mod layer;
 mod names;
+mod native_test;
 mod outputs;
 mod program;
 mod rules;
@@ -33,7 +35,12 @@ gates coverage <crate> --program <path>
 gates coverage <crate> --test-crate <crate>
                          run the tests of another crate as well, such as the crate
                          whose tests start the program of this one
-gates commit <file>      judge the message of a commit";
+gates commit <file>      judge the message of a commit
+gates hook               judge the call of a tool an agent is about to make, whose payload
+                         comes from the standard input
+gates test <program>     run every test of a program of tests in a process of its own, one
+                         after the other and each within five minutes, with every further
+                         argument passed to the program";
 
 pub fn main() -> ExitCode {
     let arguments: Vec<String> = env::args().skip(1).collect();
@@ -44,6 +51,10 @@ pub fn main() -> ExitCode {
         ["book"] => Tree::read(root).and_then(|tree| book::write(&tree)),
         ["coverage", package, arguments @ ..] => coverage::judge(package, arguments),
         ["commit", file] => commit::judge(Path::new(file)),
+        ["test", program, arguments @ ..] => {
+            native_test::run(program, arguments).map(|()| Vec::new())
+        }
+        ["hook"] => hook::judge().map(|()| Vec::new()),
         _ => Err(Fault::from(USAGE)),
     };
     match outcome {
@@ -132,8 +143,8 @@ mod tests {
     }
 
     #[test]
-    fn a_presentation_that_names_a_core_is_a_finding() {
-        judge_case("presentation_core");
+    fn a_core_reached_past_the_application_of_its_context_is_a_finding() {
+        judge_case("bounded_context");
     }
 
     #[test]

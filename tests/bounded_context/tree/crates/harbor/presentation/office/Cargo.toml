@@ -1,0 +1,7 @@
+[package]
+name = "harbor_presentation_office"
+
+[dependencies]
+harbor_application = { path = "../../../harbor/application" }
+harbor_infrastructure_fleet_reader_fleet = { path = "../../../harbor/infrastructure/fleet_reader/fleet" }
+harbor_core_tide = { path = "../../../harbor/core/tide" }
