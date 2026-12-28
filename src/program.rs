@@ -3,7 +3,6 @@ use crate::tree::{File, Tree};
 use rayon::prelude::*;
 use regex::Regex;
 use serde::Deserialize;
-use std::path::Path;
 use std::process::Command;
 use std::{env, fs, process};
 
@@ -47,10 +46,9 @@ pub fn judge(tree: &Tree) -> Result<Vec<Finding>, Fault> {
     for program in commands.filter(|program| !program.crates || !tree.crates.is_empty()) {
         let selected = select(tree, program);
         if program.directories {
-            let directories = selected.par_iter().map(|file| {
-                let directory = Path::new(&file.path).parent().unwrap_or(Path::new("."));
-                run(tree, program, &[&directory.display().to_string()])
-            });
+            let directories = selected
+                .par_iter()
+                .map(|file| run(tree, program, &[parent_directory(&file.path)]));
             for report in directories.collect::<Result<Vec<_>, Fault>>()? {
                 findings.extend(report.map(Report::print));
             }
@@ -60,6 +58,10 @@ pub fn judge(tree: &Tree) -> Result<Vec<Finding>, Fault> {
         }
     }
     Ok(findings)
+}
+
+fn parent_directory(path: &str) -> &str {
+    path.rsplit_once('/').map_or(".", |(directory, _)| directory)
 }
 
 struct Report {
@@ -98,4 +100,19 @@ fn run(tree: &Tree, program: &Program, paths: &[&str]) -> Result<Option<Report>,
     let message = format!("`{}` reports what is printed above.", program.words.join(" "));
     let finding = Finding::of(&program.gate, path, message);
     Ok(Some(Report { text: text.into_owned(), finding }))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::parent_directory;
+
+    #[test]
+    fn a_file_at_the_root_has_the_root_as_its_directory() {
+        assert_eq!(parent_directory("book.toml"), ".");
+    }
+
+    #[test]
+    fn a_file_below_the_root_has_its_own_directory() {
+        assert_eq!(parent_directory("crates/harbor/docs/book.toml"), "crates/harbor/docs");
+    }
 }
