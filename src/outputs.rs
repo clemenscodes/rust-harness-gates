@@ -1,4 +1,6 @@
 use crate::finding::{Fault, Finding};
+use crate::graph::Crate;
+use crate::layer;
 use crate::rules::{END_TO_END_SETTING, is_end_to_end};
 use crate::tree::Tree;
 use regex::Regex;
@@ -10,16 +12,28 @@ use std::fs;
 const VARIABLE: &str = "FLAKE_OUTPUTS";
 const DOCUMENT: &str = "docs/OUTPUTS.md";
 const CRATE_TASKS: &str = ".moon/tasks/crate.yml";
+const TASK_FILES: &str = ".moon/tasks/";
+const STANDARD_LIBRARY_ABSENCE: &str = "nostd";
 const TEST_TASK: &str = "cargo/crate";
 
 #[derive(Deserialize)]
 struct Tasks {
+    #[serde(default, rename = "inheritedBy")]
+    condition: InheritanceCondition,
+    #[serde(default)]
     tasks: BTreeMap<String, Task>,
 }
 
 #[derive(Default, Deserialize)]
 #[serde(default)]
+struct InheritanceCondition {
+    tags: Vec<String>,
+}
+
+#[derive(Default, Deserialize)]
+#[serde(default)]
 struct Project {
+    tags: Vec<String>,
     workspace: ProjectWorkspace,
     tasks: serde_json::Value,
 }
@@ -56,7 +70,13 @@ pub fn judge(tree: &Tree) -> Result<Vec<Finding>, Fault> {
     let document = tree.text(DOCUMENT).unwrap_or_default();
     let rows = row.captures_iter(document).map(|row| format!("{} {}", &row[1], &row[2]));
     let (tasks, excluded) = checks_of_tasks(tree)?;
-    let mut recorded = expand(tree, rows, "<crate>");
+    let names = tree.crates.iter().map(|item| item.name.clone()).collect::<Vec<_>>();
+    let mut core_names = Vec::new();
+    for item in tree.crates.iter().filter(|item| layer::is_core(item)) {
+        core_names.push(item.name.clone());
+    }
+    let recorded = expand(rows, "<crate>", &names);
+    let mut recorded = expand(recorded.into_iter(), "<core>", &core_names);
     recorded.retain(|row| row.strip_suffix(" check").is_none_or(|name| !excluded.contains(name)));
     let checks: BTreeSet<&str> = outputs
         .iter()
@@ -80,12 +100,27 @@ pub fn judge(tree: &Tree) -> Result<Vec<Finding>, Fault> {
     Ok(findings)
 }
 
-fn expand(tree: &Tree, names: impl Iterator<Item = String>, placeholder: &str) -> BTreeSet<String> {
-    let expansion = names.flat_map(|name| match name.contains(placeholder) {
-        true => tree.crates.iter().map(|item| name.replace(placeholder, &item.name)).collect(),
-        false => vec![name],
+fn expand(
+    rows: impl Iterator<Item = String>,
+    placeholder: &str,
+    names: &[String],
+) -> BTreeSet<String> {
+    let expansion = rows.flat_map(|row| match row.contains(placeholder) {
+        true => names.iter().map(|name| row.replace(placeholder, name)).collect(),
+        false => vec![row],
     });
     expansion.collect()
+}
+
+pub fn judge_core_tag(tree: &Tree, item: &Crate) -> Result<Option<Finding>, Fault> {
+    let path = format!("{}/moon.yml", item.directory);
+    if tree.text(&path).is_none() || Project::read(tree, &path)?.has_tag(STANDARD_LIBRARY_ABSENCE) {
+        return Ok(None);
+    }
+    let message = format!(
+        "a core builds without the standard library, and this one has no tag `{STANDARD_LIBRARY_ABSENCE}`, so nothing builds it for a target that has none."
+    );
+    Ok(Some(Finding::of("layer", &path, message)))
 }
 
 type Names = BTreeSet<String>;
@@ -94,6 +129,10 @@ impl Project {
     fn read(tree: &Tree, path: &str) -> Result<Self, Fault> {
         let text = tree.text(path).unwrap_or("{}");
         ast_grep_config::from_str(text).map_err(|error| Fault::at(path)(&error))
+    }
+
+    fn has_tag(&self, tag: &str) -> bool {
+        self.tags.iter().any(|own_tag| own_tag == tag)
     }
 
     fn runs_end_to_end_tests(&self) -> bool {
@@ -129,9 +168,12 @@ fn checks_of_tasks(tree: &Tree) -> Result<(Names, Names), Fault> {
     let select = |text: &str| -> Vec<String> {
         check.captures_iter(text).map(|check| check[1].to_string()).collect()
     };
-    let shared = tree.text(CRATE_TASKS).unwrap_or("tasks: {}");
-    let Tasks { tasks: shared } = ast_grep_config::from_str(shared)
-        .map_err(|error| Fault::at(CRATE_TASKS)(&error))?;
+    let mut shared = Vec::new();
+    for file in tree.files.iter().filter(|file| file.path.starts_with(TASK_FILES)) {
+        let tasks: Tasks = ast_grep_config::from_str(&file.text)
+            .map_err(|error| Fault::at(&file.path)(&error))?;
+        shared.push((file.path == CRATE_TASKS, tasks));
+    }
     let mut checks: BTreeSet<String> = select(tree.text("moon.yml").unwrap_or_default())
         .into_iter()
         .collect();
@@ -139,8 +181,12 @@ fn checks_of_tasks(tree: &Tree) -> Result<(Names, Names), Fault> {
     for item in &tree.crates {
         let path = format!("{}/moon.yml", item.directory);
         let text = tree.text(&path).unwrap_or("{}");
-        let excluded = Project::read(tree, &path)?.workspace.inherited_tasks.exclude;
-        for (name, task) in &shared {
+        let project = Project::read(tree, &path)?;
+        let excluded = &project.workspace.inherited_tasks.exclude;
+        let inherited = shared.iter().filter(|(of_every_crate, tasks)| {
+            *of_every_crate || tasks.condition.tags.iter().any(|tag| project.has_tag(tag))
+        });
+        for (name, task) in inherited.flat_map(|(_, tasks)| &tasks.tasks) {
             let names = select(&task.command).into_iter();
             let names = names.map(|check| check.replace("$project", &item.name));
             if excluded.contains(name) { &mut left_out } else { &mut checks }.extend(names);
@@ -155,7 +201,7 @@ fn judge_tasks(tree: &Tree) -> Result<Vec<Finding>, Fault> {
     let Some(text) = tree.text("moon.yml") else {
         return Ok(Vec::new());
     };
-    let Tasks { tasks } = ast_grep_config::from_str(text)
+    let Tasks { tasks, .. } = ast_grep_config::from_str(text)
         .map_err(|error| Fault::at("moon.yml")(&error))?;
     let gated = tasks.get("ci").map_or(&[][..], |task| &task.deps);
     let mut findings = Vec::new();

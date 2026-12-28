@@ -1,5 +1,6 @@
 [LAYER] crates/harbor/application/Cargo.toml: depends on `fleet_application`, and the application names no crate but the core of its own context and `domain_driven_design_application`. An adapter brings it in through a port of the application.
 [LAYER] crates/harbor/application/Cargo.toml: reaches the core `fleet_core_ship`, which is private to its bounded context. Only the application of the same context names it, and everyone else asks that application.
+[LAYER] crates/harbor/core/moon/moon.yml: a core builds without the standard library, and this one has no tag `nostd`, so nothing builds it for a target that has none.
 [LAYER] crates/harbor/core/moon/src/lib.rs: a core builds without the standard library, and this one does not state `#![no_std]`.
 [LAYER] crates/harbor/core/tide/Cargo.toml: depends on `serde`, and the core names no crate but the core of its own context and `domain_driven_design_application`. An adapter brings it in through a port of the application.
 [LAYER] crates/harbor/infrastructure/fleet_reader/fleet/Cargo.toml: reaches the core `fleet_core_ship`, which is private to its bounded context. Only the application of the same context names it, and everyone else asks that application.

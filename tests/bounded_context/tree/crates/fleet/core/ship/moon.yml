@@ -1,2 +1,2 @@
 id: "fleet_core_ship"
-tags: [crate, domain]
+tags: [crate, domain, nostd]

@@ -1,2 +1,2 @@
 id: "counter_core"
-tags: [crate, domain]
+tags: [crate, domain, nostd]

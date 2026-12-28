@@ -1,5 +1,6 @@
 use crate::finding::{Fault, Finding};
 use crate::graph::{Crate, Dependency};
+use crate::outputs::judge_core_tag;
 use crate::tree::Tree;
 use serde::Deserialize;
 use std::sync::LazyLock;
@@ -95,6 +96,9 @@ pub fn judge(tree: &Tree) -> Result<Vec<Finding>, Fault> {
         if let Some(own) = rank(item) {
             findings.extend(judge_context(tree, item, &LAYERS[own].segment));
         }
+        if is_core(item) {
+            findings.extend(judge_core_tag(tree, item)?);
+        }
     }
     Ok(findings)
 }
@@ -106,10 +110,13 @@ fn context(item: &Crate) -> Vec<&str> {
     segments[..position].to_vec()
 }
 
+pub fn is_core(item: &Crate) -> bool {
+    rank(item).is_some_and(|rank| LAYERS[rank].segment == "core")
+}
+
 fn judge_context(tree: &Tree, item: &Crate, segment: &str) -> Vec<Finding> {
     let manifest = format!("{}/Cargo.toml", item.directory);
     let mut findings = Vec::new();
-    let is_core = |target: &Crate| rank(target).is_some_and(|rank| LAYERS[rank].segment == "core");
     let own_core = |dependency: &Dependency| {
         let target = tree.target_of(dependency).filter(|target| is_core(target));
         dependency.directory.is_some()
