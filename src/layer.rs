@@ -84,6 +84,9 @@ pub fn judge(tree: &Tree) -> Result<Vec<Finding>, Fault> {
                     ),
                 ));
             }
+            if LAYERS[outer].segment == "core" && LAYERS[own].segment == "presentation" {
+                findings.push(Finding::of("layer", &manifest, format!("depends on `{}`, the {}, and a presentation never names a value of the core. The application translates it into a type of its own.", target.name, LAYERS[outer].name)));
+            }
             if LAYERS[outer].segment == "infrastructure"
                 && LAYERS[own].segment != "infrastructure"
                 && item.entry.is_none()

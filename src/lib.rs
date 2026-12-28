@@ -132,6 +132,11 @@ mod tests {
     }
 
     #[test]
+    fn a_presentation_that_names_a_core_is_a_finding() {
+        judge_case("presentation_core");
+    }
+
+    #[test]
     fn a_library_a_foreign_program_loads_is_a_program_and_decides_nothing() {
         judge_case("loadable_library");
     }
