@@ -1,2 +1,5 @@
 [package]
 name = "fleet_core_ship"
+
+[lints]
+workspace = true

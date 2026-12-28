@@ -126,6 +126,7 @@
 [UBIQUITOUS-LANGUAGE] crates/harbor/infrastructure/store/docs/UBIQUITOUS_LANGUAGE.md: is not the book the program prints from the vocabulary.toml of its crate. `gates book` prints it.
 [UBIQUITOUS-LANGUAGE] crates/harbor/infrastructure/store_file/docs/UBIQUITOUS_LANGUAGE.md: is not the book the program prints from the vocabulary.toml of its crate. `gates book` prints it.
 [UNSAFE-CODE] Cargo.toml: the manifest of the workspace must forbid unsafe_code.
+[UNSAFE-CODE] crates/harbor/application/Cargo.toml: takes no lint of the workspace: it needs `[lints]` with `workspace = true`.
 [UNSAFE-CODE] crates/harbor/core/berth/Cargo.toml: sets the lint unsafe_code outside the manifest of the workspace.
 [UNSAFE-CODE] crates/harbor/core/berth/src/lib.rs:74:5: uses unsafe, and no module of this repository may.
 [UNUSED-TERM] crates/harbor/core/berth/vocabulary.toml: defines the term `Given`, but no package name and no identifier in production code uses it.

@@ -3,3 +3,6 @@ name = "harbor_infrastructure_store"
 
 [dependencies]
 harbor_core_berth.workspace = true
+
+[lints]
+workspace = true

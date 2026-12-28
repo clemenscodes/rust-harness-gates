@@ -387,6 +387,13 @@ fn judge_manifests(tree: &Tree) -> Vec<Finding> {
                     &file.path,
                     "sets the lint unsafe_code outside the manifest of the workspace.".into(),
                 ));
+            } else if manifest.lints.get("workspace").and_then(toml::Value::as_bool) != Some(true) {
+                findings.push(Finding::of(
+                    "unsafe-code",
+                    &file.path,
+                    "takes no lint of the workspace: it needs `[lints]` with `workspace = true`."
+                        .into(),
+                ));
             }
             continue;
         }

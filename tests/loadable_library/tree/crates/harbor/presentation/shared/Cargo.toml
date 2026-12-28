@@ -6,3 +6,6 @@ crate-type = ["cdylib", "rlib"]
 
 [dependencies]
 harbor_infrastructure_chart_paper = { path = "../../infrastructure/chart/paper" }
+
+[lints]
+workspace = true

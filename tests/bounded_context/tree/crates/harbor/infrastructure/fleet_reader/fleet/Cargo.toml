@@ -6,3 +6,6 @@ harbor_application = { path = "../../../../harbor/application" }
 harbor_core_tide = { path = "../../../../harbor/core/tide" }
 fleet_application = { path = "../../../../fleet/application" }
 fleet_core_ship = { path = "../../../../fleet/core/ship" }
+
+[lints]
+workspace = true

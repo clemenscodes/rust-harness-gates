@@ -3,3 +3,6 @@ name = "fleet_application"
 
 [dependencies]
 fleet_core_ship = { path = "../../fleet/core/ship" }
+
+[lints]
+workspace = true

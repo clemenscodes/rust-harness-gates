@@ -5,3 +5,6 @@ name = "harbor_core_tide"
 domain_driven_design_application = { path = "../../../domain_driven_design/application" }
 harbor_core_moon = { path = "../../../harbor/core/moon" }
 serde = "1"
+
+[lints]
+workspace = true

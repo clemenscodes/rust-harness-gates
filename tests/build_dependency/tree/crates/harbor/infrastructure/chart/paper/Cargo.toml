@@ -3,3 +3,6 @@ name = "harbor_infrastructure_chart_paper"
 
 [build-dependencies]
 naga = "=27.0.3"
+
+[lints]
+workspace = true

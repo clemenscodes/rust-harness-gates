@@ -1,2 +1,5 @@
 [package]
 name = "domain_driven_design_application"
+
+[lints]
+workspace = true

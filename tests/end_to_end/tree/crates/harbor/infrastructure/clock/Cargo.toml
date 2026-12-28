@@ -1,2 +1,5 @@
 [package]
 name = "harbor_infrastructure_clock"
+
+[lints]
+workspace = true

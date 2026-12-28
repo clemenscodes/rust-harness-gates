@@ -1,2 +1,5 @@
 [package]
 name = "harbor_core_moon"
+
+[lints]
+workspace = true

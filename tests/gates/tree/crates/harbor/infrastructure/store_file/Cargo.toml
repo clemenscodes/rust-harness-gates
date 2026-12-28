@@ -2,3 +2,6 @@
 name = "harbor_infrastructure_store_file"
 
 [dependencies]
+
+[lints]
+workspace = true
