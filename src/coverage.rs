@@ -20,6 +20,7 @@ const FLAGS: &str = "-Cinstrument-coverage -Cllvm-args=-runtime-counter-relocati
 struct Artifact {
     reason: String,
     executable: Option<PathBuf>,
+    manifest_path: Option<PathBuf>,
     profile: Option<Profile>,
 }
 
@@ -89,36 +90,38 @@ pub fn judge(package: &str, arguments: &[&str]) -> Result<Vec<Finding>, Fault> {
         .iter()
         .chain([&package])
         .any(|name| is_end_to_end(&end_to_end, name));
-    let (run, profile): (&[&str], &str) = match end_to_end {
-        true => (&["test", "--tests"], "%p-%m%c.profraw"),
-        false => (&["nextest", "run", "--profile", "debug", "--no-tests=warn"], "%p-%m.profraw"),
+    let (build, run, profile): (&[&str], &[&str], &str) = match end_to_end {
+        true => (&["test", "--tests"], &["test", "--tests"], "%p-%m%c.profraw"),
+        false => (
+            &["test"],
+            &["nextest", "run", "--profile", "debug", "--no-tests=warn"],
+            "%p-%m.profraw",
+        ),
     };
-    let cargo = |words: &[&str]| {
+    let cargo = |words: &[&str], profile: &Path| {
         let mut command = Command::new("cargo");
-        command.args(words).args(["--locked", "--package", package]).args(arguments);
+        command.args(words).args(["--locked", "--package", package]);
+        for test_crate in &test_crates {
+            command.args(["--package", test_crate]);
+        }
+        command.args(arguments);
         command.env(PROFILE_VARIABLE, directory.0.join(profile));
         command.env(FLAG_VARIABLE, FLAGS);
         command
     };
-    let build = output(&mut cargo(&[
-        "build",
-        "--tests",
-        "--message-format",
-        "json-render-diagnostics",
-    ]))?;
-    let mut executables = executables(&build)?;
+    let build_profile = Path::new("build").join(profile);
+    let build = output(
+        cargo(build, &build_profile).args(["--no-run", "--message-format=json-render-diagnostics"]),
+    )?;
+    let manifest = manifest(package)?;
+    let mut executables = executables(&build, &manifest)?;
     executables.extend(programs);
     if executables.is_empty() {
         return Err(Fault::from("cargo build made no executable of tests."));
     }
-    let mut run = cargo(run);
-    for test_crate in &test_crates {
-        run.args(["--package", test_crate]);
-    }
-    output(run.stdout(Stdio::inherit()))?;
+    output(cargo(run, Path::new(profile)).stdout(Stdio::inherit()))?;
     let root = std::env::current_dir()
         .map_err(|error| Fault::at("the current directory")(&error))?;
-    let manifest = manifest(package)?;
     let sources = manifest.with_file_name("src");
     let text = fs::read_to_string(&manifest)
         .map_err(|error| Fault::at(manifest.display())(&error))?;
@@ -167,13 +170,14 @@ fn manifest(package: &str) -> Result<PathBuf, Fault> {
         .ok_or(Fault::from("the workspace has no crate of this name."))
 }
 
-fn executables(build: &[u8]) -> Result<Vec<PathBuf>, Fault> {
+fn executables(build: &[u8], manifest: &Path) -> Result<Vec<PathBuf>, Fault> {
     let mut executables = Vec::new();
     for line in build.split(|byte| *byte == b'\n').filter(|line| line.starts_with(b"{")) {
         let artifact = serde_json::from_slice(line)
             .map_err(|error| Fault::at("cargo build")(&error))?;
-        let Artifact { reason, executable, profile } = artifact;
-        if reason == "compiler-artifact" && profile.is_some_and(|profile| profile.test) {
+        let Artifact { reason, executable, manifest_path, profile } = artifact;
+        let is_test = reason == "compiler-artifact" && profile.is_some_and(|profile| profile.test);
+        if is_test && manifest_path.is_some_and(|path| path == manifest) {
             executables.extend(executable);
         }
     }
