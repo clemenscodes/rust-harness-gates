@@ -9,6 +9,7 @@
 [LANGUAGE] crates/counter/core/src/result/mod.rs:20:8: `depth_of_text` is not made of words of this crate's vocabulary.
 [LAYER] crates/counter/core/Cargo.toml: depends on `gauge`, and the core names no crate but the core of its own context and `domain_driven_design_application`. An adapter brings it in through a port of the application.
 [LAYER] crates/counter/core/src/lib.rs: a core builds without the standard library, and this one does not state `#![no_std]`.
+[LINT] crates/counter/core/Cargo.toml: names lints of its own for its admitted `unsafe`, and they lack `warnings = "deny"` under `[lints.rust]`.
 [RESULT] crates/counter/core/src/result/mod.rs:2:5: `let _ =` drops a value without a name. Handle the error or name what you drop.
 [RESULT] crates/counter/core/src/result/mod.rs:3:5: `.ok()` turns an error into nothing. Handle the error or name what it means.
 [TEST] crates/counter/core/Cargo.toml: `default` enables the feature `fixture` for production code. Only an entry of [dev-dependencies] enables it.

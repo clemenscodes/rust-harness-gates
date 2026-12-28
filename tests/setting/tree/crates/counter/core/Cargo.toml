@@ -11,5 +11,5 @@ gauge = { workspace = true, features = ["fixture"] }
 [dev-dependencies]
 gauge = { workspace = true, features = ["fixture"] }
 
-[lints]
-workspace = true
+[lints.rust]
+unsafe_op_in_unsafe_fn = "forbid"

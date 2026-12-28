@@ -364,6 +364,24 @@ pub fn judge(tree: &Tree) -> Vec<Finding> {
     findings
 }
 
+fn judge_lints(tree: &Tree, path: &str, lints: &toml::Table) -> Option<Finding> {
+    if lints.get("workspace").and_then(toml::Value::as_bool) == Some(true) {
+        return None;
+    }
+    let directory = Path::new(path).parent()?;
+    if !tree.setting.admits_within("unsafe-code", directory) {
+        let message = "takes no lint of the workspace: it needs `[lints]` with `workspace = true`.";
+        return Some(Finding::of("lint", path, message.into()));
+    }
+    let warnings = lints.get("rust").and_then(|table| table.get("warnings"));
+    let level = warnings.map(|warnings| warnings.get("level").unwrap_or(warnings));
+    if level.and_then(toml::Value::as_str) == Some("deny") {
+        return None;
+    }
+    let message = "names lints of its own for its admitted `unsafe`, and they lack `warnings = \"deny\"` under `[lints.rust]`.";
+    Some(Finding::of("lint", path, message.into()))
+}
+
 fn judge_manifests(tree: &Tree) -> Vec<Finding> {
     let mut findings = Vec::new();
     let manifests = tree.files.iter().filter(|file| {
@@ -387,14 +405,8 @@ fn judge_manifests(tree: &Tree) -> Vec<Finding> {
                     &file.path,
                     "sets the lint unsafe_code outside the manifest of the workspace.".into(),
                 ));
-            } else if manifest.lints.get("workspace").and_then(toml::Value::as_bool) != Some(true) {
-                findings.push(Finding::of(
-                    "unsafe-code",
-                    &file.path,
-                    "takes no lint of the workspace: it needs `[lints]` with `workspace = true`."
-                        .into(),
-                ));
             }
+            findings.extend(judge_lints(tree, &file.path, &manifest.lints));
             continue;
         }
         if level(&manifest.workspace.lints).as_ref().and_then(toml::Value::as_str) != Some("forbid")

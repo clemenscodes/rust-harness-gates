@@ -38,4 +38,12 @@ impl Setting {
             paths.iter().any(|path| Path::new(&finding.path).starts_with(path))
         })
     }
+
+    pub fn admits_within(&self, gate: &str, directory: &Path) -> bool {
+        self.admissions.get(gate).is_some_and(|paths| {
+            paths
+                .iter()
+                .any(|path| Path::new(path).starts_with(directory) || directory.starts_with(path))
+        })
+    }
 }
