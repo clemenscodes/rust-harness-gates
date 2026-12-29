@@ -105,6 +105,9 @@ mod tests {
             "bash -c 'cargo test'",
             "true\ncargo +nightly test --workspace",
             "timeout 60 cargo test",
+            "nix build path:$PWD#harbor",
+            "cd harbor && nix flake check \"path:.\"",
+            "nix develop --override-input ship path:/home/harbor/ship",
         ];
         for command in commands {
             let outcome = command_verdict(command);
@@ -119,6 +122,10 @@ mod tests {
             "moon ci --include-relations --downstream=deep",
             "cargo nextest run --profile debug",
             "git push --force",
+            "nix build .#harbor",
+            "nix eval git+file:///home/harbor#ship",
+            "nix build path:/nix/store/harbor-source#ship",
+            "ls $XDG_RUNTIME_DIR && echo path:$PWD",
             "grep 'the cargo test' README.md",
         ];
         for command in commands {
