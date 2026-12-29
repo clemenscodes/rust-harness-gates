@@ -3,10 +3,14 @@ use crate::tree::{File, Tree};
 use rayon::prelude::*;
 use regex::Regex;
 use serde::Deserialize;
+use std::path::PathBuf;
 use std::process::Command;
+use std::sync::atomic::{AtomicUsize, Ordering};
 use std::{env, fs, process};
 
 const SCRATCH: &str = "$scratch";
+
+static SCRATCH_NUMBER: AtomicUsize = AtomicUsize::new(0);
 
 #[derive(Deserialize)]
 struct Commands {
@@ -78,9 +82,13 @@ impl Report {
     }
 }
 
+fn scratch_directory() -> PathBuf {
+    let number = SCRATCH_NUMBER.fetch_add(1, Ordering::Relaxed);
+    env::temp_dir().join(format!("gates-{}-{number}", process::id()))
+}
+
 fn run(tree: &Tree, program: &Program, paths: &[&str]) -> Result<Option<Report>, Fault> {
-    let name = paths.first().unwrap_or(&".").replace('/', "-");
-    let scratch = env::temp_dir().join(format!("gates-{}-{name}", process::id()));
+    let scratch = scratch_directory();
     let words = program.words.iter().map(|word| match word.as_str() {
         SCRATCH => scratch.display().to_string(),
         _ => word.clone(),
@@ -106,7 +114,12 @@ fn run(tree: &Tree, program: &Program, paths: &[&str]) -> Result<Option<Report>,
 
 #[cfg(test)]
 mod tests {
-    use super::parent_directory;
+    use super::{parent_directory, scratch_directory};
+
+    #[test]
+    fn two_programs_never_share_a_scratch_directory() {
+        assert_ne!(scratch_directory(), scratch_directory());
+    }
 
     #[test]
     fn a_file_at_the_root_has_the_root_as_its_directory() {
