@@ -75,8 +75,9 @@ pub fn main() -> ExitCode {
 
 fn check(root: &Path) -> Result<Vec<Finding>, Fault> {
     let tree = Tree::read(root)?;
-    let mut findings = judge(&tree)?;
-    findings.extend(program::judge(&tree)?);
+    let (findings, reports) = rayon::join(|| judge(&tree), || program::judge(&tree));
+    let mut findings = findings?;
+    findings.extend(reports?.into_iter().map(program::Report::print));
     if findings.is_empty() {
         println!(
             "[GATES] {} files and {} crates follow every rule.",

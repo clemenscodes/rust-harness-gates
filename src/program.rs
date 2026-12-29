@@ -38,39 +38,41 @@ fn select<'tree>(tree: &'tree Tree, program: &Program) -> Vec<&'tree File> {
     selected.collect()
 }
 
-pub fn judge(tree: &Tree) -> Result<Vec<Finding>, Fault> {
+pub fn judge(tree: &Tree) -> Result<Vec<Report>, Fault> {
     let commands: Commands = toml::from_str(include_str!("../commands.toml"))
         .expect("commands.toml");
-    let mut findings = Vec::new();
-    let commands = commands.command.iter();
-    for program in commands.filter(|program| !program.crates || !tree.crates.is_empty()) {
-        let selected = select(tree, program);
-        if program.directories {
-            let directories = selected
-                .par_iter()
-                .map(|file| run(tree, program, &[parent_directory(&file.path)]));
-            for report in directories.collect::<Result<Vec<_>, Fault>>()? {
-                findings.extend(report.map(Report::print));
-            }
-        } else if !selected.is_empty() || (program.files.is_none() && program.shebang.is_none()) {
-            let paths: Vec<&str> = selected.iter().map(|file| file.path.as_str()).collect();
-            findings.extend(run(tree, program, &paths)?.map(Report::print));
-        }
+    let programs = commands.command.par_iter();
+    let programs = programs.filter(|program| !program.crates || !tree.crates.is_empty());
+    let reports = programs.map(|program| judge_program(tree, program));
+    Ok(reports.collect::<Result<Vec<_>, Fault>>()?.into_iter().flatten().collect())
+}
+
+fn judge_program(tree: &Tree, program: &Program) -> Result<Vec<Report>, Fault> {
+    let selected = select(tree, program);
+    if program.directories {
+        let reports = selected
+            .par_iter()
+            .map(|file| run(tree, program, &[parent_directory(&file.path)]));
+        return Ok(reports.collect::<Result<Vec<_>, Fault>>()?.into_iter().flatten().collect());
     }
-    Ok(findings)
+    if selected.is_empty() && (program.files.is_some() || program.shebang.is_some()) {
+        return Ok(Vec::new());
+    }
+    let paths: Vec<&str> = selected.iter().map(|file| file.path.as_str()).collect();
+    Ok(run(tree, program, &paths)?.into_iter().collect())
 }
 
 fn parent_directory(path: &str) -> &str {
     path.rsplit_once('/').map_or(".", |(directory, _)| directory)
 }
 
-struct Report {
+pub struct Report {
     text: String,
     finding: Finding,
 }
 
 impl Report {
-    fn print(self) -> Finding {
+    pub fn print(self) -> Finding {
         print!("{}", self.text);
         self.finding
     }

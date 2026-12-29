@@ -3,6 +3,7 @@ use crate::setting::PATH;
 use crate::source::Name;
 use crate::tree::Tree;
 use crate::vocabulary::split_words;
+use rayon::prelude::*;
 use regex::Regex;
 use serde::Deserialize;
 use std::sync::LazyLock;
@@ -152,24 +153,25 @@ fn judge_name(path: &str, name: &Name, nouns: &[String]) -> Option<Finding> {
 
 pub fn judge(tree: &Tree) -> Result<Vec<Finding>, Fault> {
     let nouns = &tree.setting.nouns;
-    let mut findings = Vec::new();
     let foreign = |path: &str| {
         WORDS.foreign_texts.as_ref().is_some_and(|paths| paths.is_match(path))
     };
-    for file in tree.files.iter().filter(|file| !foreign(&file.path)) {
+    let texts = tree.files.par_iter().filter(|file| !foreign(&file.path)).flat_map_iter(|file| {
         let own = if file.path == PATH { &[][..] } else { &tree.setting.texts };
         let text = without_foreign_names(&file.text, &tree.setting.foreign_names_of(&file.path));
-        for (line, word) in text_words(&text, own) {
+        let refused = text_words(&text, own).map(|(line, word)| {
             let message = format!(
                 "`{word}` is wrong in every technical text. State what the thing is and what it does."
             );
-            findings.push(Finding::at("word", &file.path, (line, 1), message));
-        }
-    }
-    for source in &tree.sources {
+            Finding::at("word", &file.path, (line, 1), message)
+        });
+        refused.collect::<Vec<_>>()
+    });
+    let mut findings: Vec<Finding> = texts.collect();
+    findings.par_extend(tree.sources.par_iter().flat_map_iter(|source| {
         let names = source.declarations.iter();
-        findings.extend(names.filter_map(|name| judge_name(&source.path, name, nouns)));
-    }
+        names.filter_map(|name| judge_name(&source.path, name, nouns))
+    }));
     for item in &tree.crates {
         let manifest = format!("{}/Cargo.toml", item.directory);
         let package = Name {
