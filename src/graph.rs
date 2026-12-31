@@ -1,4 +1,5 @@
 use crate::finding::{Fault, Finding};
+use crate::layer::is_layer_segment;
 use crate::tree::{File, Tree};
 use serde::Deserialize;
 use std::collections::{BTreeMap, BTreeSet};
@@ -103,18 +104,15 @@ struct ForeignDependency {
     kind: Option<String>,
 }
 
-impl ForeignPackage {
-    fn directory(&self) -> Result<String, Fault> {
-        let path = self.manifest_path.with_file_name("");
-        let segments: Vec<&str> = path.iter().filter_map(|segment| segment.to_str()).collect();
-        let mut directories = (0..segments.len()).map(|start| segments[start..].join("/"));
-        let directory = directories.find(|directory| directory.replace('/', "_") == self.name);
-        let directory = directory.map(|directory| format!("crates/{directory}"));
-        directory.ok_or_else(|| {
-            let message = format!("no end of this path spells the name of the crate `{}`", self.name);
-            Fault::at(self.manifest_path.display())(&message)
-        })
-    }
+fn foreign_directory(name: &str) -> String {
+    let segments: Vec<&str> = name.split('_').collect();
+    let Some(position) = segments.iter().position(|segment| is_layer_segment(segment)) else {
+        return format!("crates/{name}");
+    };
+    let (family, rest) = segments.split_at(position);
+    let concept = rest[1..].join("_");
+    let directory = format!("crates/{}/{}/{concept}", family.join("_"), rest[0]);
+    directory.trim_end_matches('/').to_string()
 }
 
 fn parse_manifest(file: &File) -> Result<Manifest, Fault> {
@@ -243,7 +241,7 @@ impl Crate {
             let Ok(text) = fs::read_to_string(&path) else {
                 continue;
             };
-            let directory = package.directory()?;
+            let directory = foreign_directory(&package.name);
             let dependencies = package.dependencies.into_iter().map(|dependency| Dependency {
                 development: dependency.kind.is_some(),
                 name: dependency.name,
@@ -458,28 +456,20 @@ fn judge_manifests(tree: &Tree) -> Vec<Finding> {
 mod tests {
     use super::*;
 
-    fn directory_of(name: &str, directory: &str) -> Result<String, Fault> {
-        let manifest_path = Path::new("/checkout").join(directory).join("Cargo.toml");
-        let package = ForeignPackage {
-            name: name.into(),
-            source: None,
-            manifest_path,
-            dependencies: Vec::new(),
-        };
-        package.directory()
+    #[test]
+    fn the_first_layer_in_the_name_divides_the_directory_of_a_foreign_crate() {
+        let directory = foreign_directory("kitchen_infrastructure_core_reader_scheduler");
+        assert_eq!(directory, "crates/kitchen/infrastructure/core_reader_scheduler");
     }
 
     #[test]
-    fn a_directory_of_a_foreign_crate_has_its_underscores() {
-        let directory = "crates/kitchen/infrastructure/core_reader/scheduler";
-        let name = "kitchen_infrastructure_core_reader_scheduler";
-        assert!(directory_of(name, directory).is_ok_and(|found| found == directory));
+    fn a_family_of_a_foreign_crate_has_its_underscores() {
+        let directory = foreign_directory("domain_driven_design_application");
+        assert_eq!(directory, "crates/domain_driven_design/application");
     }
 
     #[test]
-    fn a_foreign_crate_whose_path_does_not_spell_its_name_is_an_error() {
-        let fault = directory_of("kitchen_core_recipe", "recipe").expect_err("a fault");
-        let message = "/checkout/recipe/Cargo.toml: no end of this path spells the name of the crate `kitchen_core_recipe`";
-        assert_eq!(fault.to_string(), message);
+    fn a_foreign_crate_without_a_layer_is_one_directory() {
+        assert_eq!(foreign_directory("key_table"), "crates/key_table");
     }
 }

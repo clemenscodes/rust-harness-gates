@@ -103,10 +103,14 @@ pub fn judge(tree: &Tree) -> Result<Vec<Finding>, Fault> {
     Ok(findings)
 }
 
+pub fn is_layer_segment(segment: &str) -> bool {
+    LAYERS.iter().any(|layer| layer.segment == segment)
+}
+
 fn context(item: &Crate) -> Vec<&str> {
     let segments: Vec<&str> = item.directory.split('/').collect();
-    let is_layer = |segment: &&str| LAYERS.iter().any(|layer| layer.segment == *segment);
-    let position = segments.iter().rposition(is_layer).unwrap_or(segments.len());
+    let position = segments.iter().rposition(|segment| is_layer_segment(segment));
+    let position = position.unwrap_or(segments.len());
     segments[..position].to_vec()
 }
 
