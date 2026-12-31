@@ -103,6 +103,20 @@ struct ForeignDependency {
     kind: Option<String>,
 }
 
+impl ForeignPackage {
+    fn directory(&self) -> Result<String, Fault> {
+        let path = self.manifest_path.with_file_name("");
+        let segments: Vec<&str> = path.iter().filter_map(|segment| segment.to_str()).collect();
+        let mut directories = (0..segments.len()).map(|start| segments[start..].join("/"));
+        let directory = directories.find(|directory| directory.replace('/', "_") == self.name);
+        let directory = directory.map(|directory| format!("crates/{directory}"));
+        directory.ok_or_else(|| {
+            let message = format!("no end of this path spells the name of the crate `{}`", self.name);
+            Fault::at(self.manifest_path.display())(&message)
+        })
+    }
+}
+
 fn parse_manifest(file: &File) -> Result<Manifest, Fault> {
     toml::from_str(&file.text).map_err(|error| Fault::at(&file.path)(&error))
 }
@@ -229,13 +243,14 @@ impl Crate {
             let Ok(text) = fs::read_to_string(&path) else {
                 continue;
             };
+            let directory = package.directory()?;
             let dependencies = package.dependencies.into_iter().map(|dependency| Dependency {
                 development: dependency.kind.is_some(),
                 name: dependency.name,
                 directory: None,
             });
             crates.push(Self {
-                directory: format!("crates/{}", package.name.replace('_', "/")),
+                directory,
                 name: package.name,
                 dependencies: dependencies.collect(),
                 project: None,
@@ -437,4 +452,34 @@ fn judge_manifests(tree: &Tree) -> Vec<Finding> {
         }
     }
     findings
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn directory_of(name: &str, directory: &str) -> Result<String, Fault> {
+        let manifest_path = Path::new("/checkout").join(directory).join("Cargo.toml");
+        let package = ForeignPackage {
+            name: name.into(),
+            source: None,
+            manifest_path,
+            dependencies: Vec::new(),
+        };
+        package.directory()
+    }
+
+    #[test]
+    fn a_directory_of_a_foreign_crate_has_its_underscores() {
+        let directory = "crates/kitchen/infrastructure/core_reader/scheduler";
+        let name = "kitchen_infrastructure_core_reader_scheduler";
+        assert!(directory_of(name, directory).is_ok_and(|found| found == directory));
+    }
+
+    #[test]
+    fn a_foreign_crate_whose_path_does_not_spell_its_name_is_an_error() {
+        let fault = directory_of("kitchen_core_recipe", "recipe").expect_err("a fault");
+        let message = "/checkout/recipe/Cargo.toml: no end of this path spells the name of the crate `kitchen_core_recipe`";
+        assert_eq!(fault.to_string(), message);
+    }
 }
